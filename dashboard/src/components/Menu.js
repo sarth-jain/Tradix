@@ -19,7 +19,7 @@ const Menu = () => {
 
   return (
     <div className="menu-container">
-      <img src="logo.svg" style={{ width: "50px" }} />
+      <img src="logo.svg" style={{ width: "130px" }} alt="Tradix logo" />
       <div className="menus">
         <ul>
           <li>
@@ -91,8 +91,8 @@ const Menu = () => {
         </ul>
         <hr />
         <div className="profile" onClick={handleProfileClick}>
-          <div className="avatar">ZU</div>
-          <p className="username">USERID</p>
+          <div className="avatar">TX</div>
+          <p className="username">SARTH</p>
         </div>
 
         {isProfileDropdownOpen && (

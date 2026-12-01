@@ -9,13 +9,13 @@ const categories = [
       "Offline Account Opening",
       "Company, Partnership and HUF Account Opening",
       "NRI Account Opening",
-      "Charges at Zerodha",
-      "Zerodha IDFC FIRST Bank 3-in-1 Account",
+      "Charges at Tradix",
+      "Tradix 3-in-1 Partner Account",
       "Getting Started",
     ],
   },
   {
-    title: "Your Zerodha Account",
+    title: "Your Tradix Account",
     icon: "fa fa-user",
     links: [
       "Profile",

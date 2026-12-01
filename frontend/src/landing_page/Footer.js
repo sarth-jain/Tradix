@@ -9,7 +9,7 @@ function Footer() {
           <img src="media/images/logo.svg" style={{ width: "50%" }}></img>
           <p>
             {" "}
-            &copy; © 2010 - 2025, Zerodha Broking Ltd.
+            © 2024 - 2026, Tradix Technologies Pvt. Ltd.
             <br />
             All rights reserved.
           </p>
@@ -24,9 +24,9 @@ function Footer() {
           <br></br>
           <a href="">Careers</a>
           <br></br>
-          <a href="">Zerodha Cares </a>
+          <a href="">Tradix Cares </a>
           <br></br>
-          <a href="">Zerodha.tech</a>
+          <a href="">Tradix.tech</a>
           <br></br>
           <a href="">Open source</a>
           <br></br>
@@ -54,15 +54,15 @@ function Footer() {
       </div>
       <div className="mt-5 text-muted" style={{fontSize:"14px"}}>
       <p>
-        Zerodha Broking Ltd.: Member of NSE, BSE​ &​ MCX – SEBI Registration
-        no.: INZ000031633 CDSL/NSDL: Depository services through Zerodha Broking
+        Tradix Broking Ltd.: Member of NSE, BSE​ &​ MCX – SEBI Registration
+        no.: INZ000031633 CDSL/NSDL: Depository services through Tradix Broking
         Ltd. – SEBI Registration no.: IN-DP-431-2019 Commodity Trading through
-        Zerodha Commodities Pvt. Ltd. MCX: 46025; SEBI Registration no.:
-        INZ000038238 Registered Address: Zerodha Broking Ltd., #153/154, 4th
+        Tradix Commodities Pvt. Ltd. MCX: 46025; SEBI Registration no.:
+        INZ000038238 Registered Address: Tradix Broking Ltd., #153/154, 4th
         Cross, Dollars Colony, Opp. Clarence Public School, J.P Nagar 4th Phase,
         Bengaluru - 560078, Karnataka, India. For any complaints pertaining to
-        securities broking please write to complaints@zerodha.com, for DP
-        related to dp@zerodha.com. Please ensure you carefully read the Risk
+        securities broking please write to complaints@tradix.com, for DP
+        related to dp@tradix.com. Please ensure you carefully read the Risk
         Disclosure Document as prescribed by SEBI | ICF{" "}
       </p>
 
@@ -91,7 +91,7 @@ function Footer() {
       </p>
 
       <p>
-        India's largest broker based on networth as per NSE. NSE broker
+        India's modern broker based on next-gen tech stack as per NSE. NSE broker
         factsheet
       </p>
 
@@ -109,7 +109,7 @@ function Footer() {
         allotment. In case of non allotment the funds will remain in your bank
         account. As a business we don't give stock tips, and have not authorized
         anyone to trade on behalf of others. If you find anyone claiming to be
-        part of Zerodha and offering such services, please create a ticket here
+        part of Tradix and offering such services, please create a ticket here
       </p>
       </div>
     </div>

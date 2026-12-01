@@ -14,7 +14,7 @@ function Awards() {
         <div className="col-md-6 p-5 mt-3">
           <h1 className="fw-bold">Largest stock broker in India</h1>
           <p className="mb-5">
-            2+ million Zerodha clients contribute to over 15% of all retail
+            2+ million Tradix clients contribute to over 15% of all retail
             order volumes in India daily by trading and investing in:
           </p>
 

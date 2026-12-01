@@ -12,23 +12,25 @@ function Team() {
           <img
             src="media/images/nithinKamath.jpg"
             style={{ borderRadius: "100%", width: "60%" }}
+            alt="Founder"
           ></img>
-          <h4 className="mt-3">Nithin Kamath</h4>
-          <h6>Founder,CEO</h6>
+          <h4 className="mt-3">Sarth Jain</h4>
+          <h6>Founder & CEO</h6>
         </div>
         <div className=" mt-5 col-6">
           <p>
-            Nithin bootstrapped and founded Zerodha in 2010 to overcome the
-            hurdles he faced during his decade long stint as a trader. Today,
-            Zerodha has changed the landscape of the Indian broking industry.
+            Sarth bootstrapped and built Tradix to overcome the hurdles modern
+            retail investors and active intraday traders face daily. Today,
+            Tradix is pushing forward the next generation of fintech architecture
+            in the Indian broking industry.
           </p>{" "}
           <p>
-            He is a member of the SEBI Secondary Market Advisory Committee
-            (SMAC) and the Market Data Advisory Committee (MDAC).
+            With an engineering-first philosophy, Tradix emphasizes ultra-low latency,
+            transparent flat-fee pricing, and accessible automated investment tools.
           </p>{" "}
           <p>
             {" "}
-            Playing basketball is his zen. <p>Connect on <a href="#">Homepage</a> / <a href="#">TradingQnA</a> / <a href="#">Twitter</a>
+            Passionate about financial markets, software engineering, and community building. <p>Connect on <a href="#">Homepage</a> / <a href="#">TradingQnA</a> / <a href="#">LinkedIn</a>
             </p>
           </p>
         </div>
