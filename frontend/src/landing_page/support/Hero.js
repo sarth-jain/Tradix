@@ -18,7 +18,7 @@ function Hero() {
           <a href="">Track account opening</a>
           <a href="" className="mx-3">Track segment activation</a>
           <a href="" className="ml-3">Intraday margin</a>
-          <a href="" className="mx-3">Kite user manual</a>
+          <a href="" className="mx-3">Tradix user manual</a>
         </div>
         <div className="col-6 p-3">
           <h1 className="fs-3">Featured</h1>

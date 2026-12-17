@@ -4,10 +4,12 @@ const express = require("express");
 const mongoose = require("mongoose");
 const bodyParser = require("body-parser");
 const cors = require("cors");
+const passport = require("passport");
 
 const HoldingsModel = require("./model/HoldingsModel.js");
 const {PositionsModel} = require("./model/PositionsModel.js");
 const {OrdersModel} = require('./model/OrdersModel');
+const {UsersModel} = require("./model/UsersModel");
 
 const PORT = process.env.PORT || 3002;
 const uri = process.env.MONGO_URL;
@@ -16,6 +18,8 @@ const app = express ();
 
 app.use(cors());
 app.use(bodyParser.json());
+app.use(passport.initialize());
+passport.use(UsersModel.createStrategy());
 
 // app.get("/addHoldings", async(req, res) => {
 //     let tempHoldings = [
@@ -214,6 +218,62 @@ app.post('/newOrder', async(req,res) => {
 
     res.send("Order saved!");
 
+});
+
+app.post("/register", async (req, res) => {
+    const { name, email, phone, pan, password } = req.body;
+
+    if (!name || !email || !phone || !pan || !password) {
+        return res.status(400).json({ message: "All fields are required." });
+    }
+
+    try {
+        const newUser = new UsersModel({ name, email, phone, pan });
+        const registeredUser = await UsersModel.register(newUser, password);
+
+        return res.status(201).json({
+            message: "Account created successfully.",
+            user: {
+                id: registeredUser._id,
+                name: registeredUser.name,
+                email: registeredUser.email,
+                phone: registeredUser.phone,
+                pan: registeredUser.pan,
+            },
+        });
+    } catch (err) {
+        if (err.name === "UserExistsError" || err.code === 11000) {
+            return res.status(409).json({ message: "An account with this email already exists." });
+        }
+        return res.status(500).json({ message: err.message || "Registration failed." });
+    }
+});
+
+app.post("/login", (req, res, next) => {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+        return res.status(400).json({ message: "Email and password are required." });
+    }
+
+    passport.authenticate("local", { session: false }, (err, user, info) => {
+        if (err) {
+            return next(err);
+        }
+        if (!user) {
+            return res.status(401).json({ message: info?.message || "Invalid email or password." });
+        }
+        return res.status(200).json({
+            message: "Login successful.",
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                phone: user.phone,
+                pan: user.pan,
+            },
+        });
+    })(req, res, next);
 });
 
 app.listen(PORT, () => {

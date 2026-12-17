@@ -37,7 +37,7 @@ function Footer() {
           <br></br>
           <a href="">Support portal</a>
           <br></br>
-          <a href="">Z-Connect blog</a>
+          <a href="">Tradix Blog</a>
           <br></br>
           <a href="">Downloads & Resources</a>
           <br></br>

@@ -6,7 +6,7 @@
     </style>
   </defs>
   
-  <!-- TRADIX ICON (Matches Zerodha's 68x65 bounding box: x=10..78, y=8..73) -->
+  <!-- TRADIX ICON (68x65 bounding box: x=10..78, y=8..73) -->
   <g id="icon" class="brand-color">
     <!-- Main base block: rounded square with dynamic ascending cut -->
     <path d="M 12 8 C 8.7 8 6 10.7 6 14 L 6 67 C 6 70.3 8.7 73 12 73 L 42 73 C 44 73 45.5 71.5 45.5 69.5 L 45.5 42 L 67 42 C 69 42 70.5 40.5 70.5 38.5 L 70.5 14 C 70.5 10.7 67.8 8 64.5 8 Z" fill-rule="evenodd"/>
@@ -14,7 +14,7 @@
     <path d="M 52 48 L 74 48 C 76 48 77.2 46 76 44.5 L 56 18 C 54.8 16.5 52.5 17 52.5 19 L 52.5 46 C 52.5 47.1 52 48 52 48 Z" class="brand-accent"/>
   </g>
 
-  <!-- TRADIX WORDMARK: Exact geometric matching Zerodha height=65.3, stroke=11.4/10.4 -->
+  <!-- TRADIX WORDMARK: Geometric height=65.3, stroke=11.4/10.4 -->
   <g id="wordmark" class="brand-color" transform="translate(105, 8.098)">
     <!-- T (x: 0..50) -->
     <path d="M 0 0 h 50 v 10.356 h -19.308 v 54.955 h -11.384 v -54.955 H 0 Z"/>

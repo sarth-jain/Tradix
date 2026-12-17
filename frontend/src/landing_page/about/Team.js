@@ -9,11 +9,24 @@ function Team() {
 
       <div className="row p-5 text-muted" style={{ lineHeight:"1.8", fontSize:"1.2em"}}>
         <div className="col-6 p-5 text-center">
-          <img
-            src="media/images/nithinKamath.jpg"
-            style={{ borderRadius: "100%", width: "60%" }}
-            alt="Founder"
-          ></img>
+          <div
+            style={{
+              width: "220px",
+              height: "220px",
+              borderRadius: "100%",
+              backgroundColor: "#387ED1",
+              color: "#fff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "4rem",
+              fontWeight: "600",
+              margin: "0 auto",
+            }}
+            aria-label="Sarth Jain"
+          >
+            SJ
+          </div>
           <h4 className="mt-3">Sarth Jain</h4>
           <h6>Founder & CEO</h6>
         </div>

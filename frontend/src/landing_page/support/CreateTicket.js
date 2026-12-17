@@ -30,7 +30,7 @@ const categories = [
     title: "Trading and Markets",
     icon: "fa fa-line-chart",
     links: [
-      "Kite — Web and app",
+      "Tradix Terminal — Web and app",
       "Order Types",
       "GTT — Good Till Triggered",
       "Basket Orders",
@@ -62,10 +62,10 @@ const categories = [
     ],
   },
   {
-    title: "Coin — Mutual Funds",
+    title: "Tradix Coin — Mutual Funds",
     icon: "fa fa-circle",
     links: [
-      "Coin App and Web",
+      "Tradix Coin App and Web",
       "Mutual Fund Order",
       "SIP",
       "Lumpsum Investment",
