@@ -6,7 +6,7 @@ const bodyParser = require("body-parser");
 const cors = require("cors");
 const passport = require("passport");
 
-const HoldingsModel = require("./model/HoldingsModel.js");
+const { HoldingsModel } = require("./model/HoldingsModel.js");
 const {PositionsModel} = require("./model/PositionsModel.js");
 const {OrdersModel} = require('./model/OrdersModel');
 const {UsersModel} = require("./model/UsersModel");
@@ -191,33 +191,66 @@ passport.use(UsersModel.createStrategy());
 //     res.send("DONE");
 // });
 
-app.get("/allHoldings", async(req,res)=> {
-    let allHoldings = await HoldingsModel.HoldingsModel.find({});
-    res.json(allHoldings);
-});
-
-app.get("/allPositions", async(req,res)=> {
-    let allPositions = await PositionsModel.find({});
-    res.json(allPositions);
-});
-
-app.get("/allOrders", async(req,res)=> {
-    let allOrders = await OrdersModel.find({});
-    res.json(allOrders);
-});
-
-app.post('/newOrder', async(req,res) => {
-    let newOrder = new OrdersModel({
-        name: req.body.name,
-        qty: req.body.qty,
-        price: req.body.price,
-        mode: req.body.mode,
+app.get("/health", (req, res) => {
+    const dbState = mongoose.connection.readyState;
+    res.status(200).json({
+        status: "ok",
+        service: "tradix-backend",
+        database: dbState === 1 ? "connected" : "disconnected",
+        timestamp: new Date().toISOString(),
     });
+});
 
-    newOrder.save();
+app.get("/allHoldings", async (req, res, next) => {
+    try {
+        const allHoldings = await HoldingsModel.find({});
+        res.json(allHoldings);
+    } catch (err) {
+        next(err);
+    }
+});
 
-    res.send("Order saved!");
+app.get("/allPositions", async (req, res, next) => {
+    try {
+        const allPositions = await PositionsModel.find({});
+        res.json(allPositions);
+    } catch (err) {
+        next(err);
+    }
+});
 
+app.get("/allOrders", async (req, res, next) => {
+    try {
+        const allOrders = await OrdersModel.find({});
+        res.json(allOrders);
+    } catch (err) {
+        next(err);
+    }
+});
+
+app.post('/newOrder', async (req, res, next) => {
+    try {
+        const { name, qty, price, mode } = req.body;
+        const parsedQty = Number(qty);
+        const parsedPrice = Number(price);
+
+        if (!name || !Number.isFinite(parsedQty) || parsedQty <= 0 || !Number.isFinite(parsedPrice) || parsedPrice < 0 || !["BUY", "SELL"].includes(mode)) {
+            return res.status(400).json({ message: "Invalid order parameters." });
+        }
+
+        const newOrder = new OrdersModel({
+            name: String(name).trim().toUpperCase(),
+            qty: parsedQty,
+            price: parsedPrice,
+            mode,
+        });
+
+        await newOrder.save();
+
+        res.status(201).json({ message: "Order saved!", order: newOrder });
+    } catch (err) {
+        next(err);
+    }
 });
 
 app.post("/register", async (req, res) => {
@@ -276,8 +309,32 @@ app.post("/login", (req, res, next) => {
     })(req, res, next);
 });
 
-app.listen(PORT, () => {
-    console.log("App started!");
-    mongoose.connect(uri);
-    console.log("DB connected");
+app.use((req, res) => {
+    res.status(404).json({ message: "Route not found." });
 });
+
+app.use((err, req, res, next) => {
+    console.error(err);
+    res.status(err.status || 500).json({
+        message: err.message || "Internal server error.",
+    });
+});
+
+async function startServer() {
+    try {
+        if (uri) {
+            await mongoose.connect(uri);
+            console.log("DB connected");
+        } else {
+            console.warn("MONGO_URL not set; starting server without database connection.");
+        }
+        app.listen(PORT, () => {
+            console.log(`App started on port ${PORT}`);
+        });
+    } catch (err) {
+        console.error("Failed to connect to MongoDB:", err.message);
+        process.exit(1);
+    }
+}
+
+startServer();

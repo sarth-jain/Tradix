@@ -1,5 +1,4 @@
 import React, { useState, useContext } from "react";
-import { Link } from "react-router-dom";
 
 import axios from "axios";
 
@@ -10,21 +9,39 @@ import "./BuyActionWindow.css";
 const BuyActionWindow = ({ uid }) => {
   const [stockQuantity, setStockQuantity] = useState(1);
   const [stockPrice, setStockPrice] = useState(0.0);
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const generalContext = useContext(GeneralContext);
 
-  const handleBuyClick = () => {
-    axios.post("http://localhost:3002/newOrder", {
-      name: uid,
-      qty: stockQuantity,
-      price: stockPrice,
-      mode: "BUY",
-    });
+  const handleBuyClick = async (e) => {
+    e.preventDefault();
+    const qty = Number(stockQuantity);
+    const price = Number(stockPrice);
+    if (!Number.isFinite(qty) || qty <= 0 || !Number.isFinite(price) || price < 0) {
+      setError("Enter a valid quantity and price.");
+      return;
+    }
 
-    generalContext.closeBuyWindow();
+    setIsSubmitting(true);
+    setError("");
+    try {
+      await axios.post("http://localhost:3002/newOrder", {
+        name: uid,
+        qty,
+        price,
+        mode: "BUY",
+      });
+      generalContext.closeBuyWindow();
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to place order.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleCancelClick = () => {
+  const handleCancelClick = (e) => {
+    e.preventDefault();
     generalContext.closeBuyWindow();
   };
 
@@ -57,14 +74,29 @@ const BuyActionWindow = ({ uid }) => {
       </div>
 
       <div className="buttons">
-        <span>Margin required ₹140.65</span>
+        <span>
+          {error ? (
+            <span style={{ color: "#EF4444" }}>{error}</span>
+          ) : (
+            `Est. total ₹${(Number(stockQuantity) * Number(stockPrice) || 0).toFixed(2)}`
+          )}
+        </span>
         <div>
-          <Link className="btn btn-blue" onClick={handleBuyClick}>
-            Buy
-          </Link>
-          <Link to="" className="btn btn-grey" onClick={handleCancelClick}>
+          <button
+            type="button"
+            className="btn btn-blue"
+            onClick={handleBuyClick}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Placing..." : "Buy"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-grey"
+            onClick={handleCancelClick}
+          >
             Cancel
-          </Link>
+          </button>
         </div>
       </div>
     </div>
