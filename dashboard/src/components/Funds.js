@@ -1,84 +1,102 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import apiClient from "../api/client";
+import { useAuth } from "../context/AuthContext";
+
+const formatINR = (amount) =>
+  `₹${Number(amount || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 
 const Funds = () => {
+  const { wallet, refreshAccount } = useAuth();
+  const [transactions, setTransactions] = useState([]);
+  const [loadingTx, setLoadingTx] = useState(true);
+
+  useEffect(() => {
+    refreshAccount();
+    apiClient
+      .get("/api/wallet/transactions?limit=15")
+      .then((res) => {
+        setTransactions(res.data.transactions || []);
+      })
+      .catch(() => {
+        setTransactions([]);
+      })
+      .finally(() => setLoadingTx(false));
+  }, [refreshAccount]);
+
   return (
     <>
       <div className="funds">
-        <p>Instant, zero-cost fund transfers with UPI </p>
-        <Link className="btn btn-green">Add funds</Link>
-        <Link className="btn btn-blue">Withdraw</Link>
+        <p>Simulated Paper Trading Wallet — All funds are virtual (INR)</p>
       </div>
 
       <div className="row">
         <div className="col">
           <span>
-            <p>Equity</p>
+            <p>Virtual Equity Wallet</p>
           </span>
 
           <div className="table">
             <div className="data">
-              <p>Available margin</p>
-              <p className="imp colored">4,043.10</p>
-            </div>
-            <div className="data">
-              <p>Used margin</p>
-              <p className="imp">3,757.30</p>
-            </div>
-            <div className="data">
               <p>Available cash</p>
-              <p className="imp">4,043.10</p>
+              <p className="imp colored">{formatINR(wallet?.available)}</p>
+            </div>
+            <div className="data">
+              <p>Reserved margin</p>
+              <p className="imp">{formatINR(wallet?.reserved)}</p>
+            </div>
+            <div className="data">
+              <p>Total wallet balance</p>
+              <p className="imp">{formatINR(wallet?.balance)}</p>
             </div>
             <hr />
             <div className="data">
-              <p>Opening Balance</p>
-              <p>4,043.10</p>
+              <p>Realized P&L</p>
+              <p className={(wallet?.realizedPnl || 0) >= 0 ? "profit" : "loss"}>
+                {formatINR(wallet?.realizedPnl)}
+              </p>
             </div>
             <div className="data">
-              <p>Opening Balance</p>
-              <p>3736.40</p>
-            </div>
-            <div className="data">
-              <p>Payin</p>
-              <p>4064.00</p>
-            </div>
-            <div className="data">
-              <p>SPAN</p>
-              <p>0.00</p>
-            </div>
-            <div className="data">
-              <p>Delivery margin</p>
-              <p>0.00</p>
-            </div>
-            <div className="data">
-              <p>Exposure</p>
-              <p>0.00</p>
-            </div>
-            <div className="data">
-              <p>Options premium</p>
-              <p>0.00</p>
-            </div>
-            <hr />
-            <div className="data">
-              <p>Collateral (Liquid funds)</p>
-              <p>0.00</p>
-            </div>
-            <div className="data">
-              <p>Collateral (Equity)</p>
-              <p>0.00</p>
-            </div>
-            <div className="data">
-              <p>Total Collateral</p>
-              <p>0.00</p>
+              <p>Initial virtual grant</p>
+              <p>{wallet?.initialGrantIssued ? "₹1,00,000.00 (Issued)" : "Pending"}</p>
             </div>
           </div>
         </div>
 
         <div className="col">
-          <div className="commodity">
-            <p>You don't have a commodity account</p>
-            <Link className="btn btn-blue">Open Account</Link>
-          </div>
+          <span>
+            <p>Recent Wallet Ledger</p>
+          </span>
+          {loadingTx ? (
+            <p style={{ fontSize: "13px", color: "#64748B" }}>Loading transactions...</p>
+          ) : transactions.length === 0 ? (
+            <p style={{ fontSize: "13px", color: "#64748B" }}>No wallet transactions recorded yet.</p>
+          ) : (
+            <div className="order-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Balance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transactions.map((tx) => (
+                    <tr key={tx.id}>
+                      <td>{tx.type}</td>
+                      <td>{tx.description || tx.symbol || "-"}</td>
+                      <td>{formatINR(tx.amount)}</td>
+                      <td>{formatINR(tx.balanceAfter)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
     </>

@@ -1,6 +1,6 @@
 import React, { useState, useContext } from "react";
 
-import axios from "axios";
+import apiClient from "../api/client";
 
 import GeneralContext from "./GeneralContext";
 
@@ -26,7 +26,7 @@ const BuyActionWindow = ({ uid }) => {
     setIsSubmitting(true);
     setError("");
     try {
-      await axios.post("http://localhost:3002/newOrder", {
+      await apiClient.post("/api/orders", {
         name: uid,
         qty,
         price,

@@ -1,10 +1,21 @@
 import React, { useState } from "react";
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const Menu = () => {
   const [selectedMenu, setSelectedMenu] = useState(0);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const initials = (user?.name || "TX")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+  const displayName = (user?.name || "TRADER").toUpperCase();
 
   const handleMenuClick = (index) => {
     setSelectedMenu(index);
@@ -91,8 +102,8 @@ const Menu = () => {
         </ul>
         <hr />
         <div className="profile" onClick={handleProfileClick}>
-          <div className="avatar">TX</div>
-          <p className="username">SARTH</p>
+          <div className="avatar">{initials}</div>
+          <p className="username">{displayName}</p>
         </div>
 
         {isProfileDropdownOpen && (
@@ -110,21 +121,30 @@ const Menu = () => {
             }}
           >
             {[
-              "Profile",
-              "Account statements",
-              "Funds",
-              "Settings",
-              "Logout",
-            ].map((item, i) => (
+              { label: "Overview", action: () => navigate("/") },
+              { label: "Orders", action: () => navigate("/orders") },
+              { label: "Funds", action: () => navigate("/funds") },
+              {
+                label: "Logout",
+                action: () => {
+                  setIsProfileDropdownOpen(false);
+                  logout();
+                },
+              },
+            ].map((item, i, arr) => (
               <p
-                key={i}
+                key={item.label}
+                onClick={() => {
+                  setIsProfileDropdownOpen(false);
+                  item.action();
+                }}
                 style={{
                   margin: 0,
                   padding: "10px 16px",
                   cursor: "pointer",
                   fontSize: "14px",
-                  borderBottom: i < 4 ? "1px solid #f0f0f0" : "none",
-                  color: item === "Logout" ? "#e74c3c" : "#333",
+                  borderBottom: i < arr.length - 1 ? "1px solid #f0f0f0" : "none",
+                  color: item.label === "Logout" ? "#e74c3c" : "#333",
                 }}
                 onMouseEnter={(e) =>
                   (e.target.style.backgroundColor = "#f9f9f9")
@@ -133,7 +153,7 @@ const Menu = () => {
                   (e.target.style.backgroundColor = "transparent")
                 }
               >
-                {item}
+                {item.label}
               </p>
             ))}
           </div>

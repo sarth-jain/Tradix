@@ -1,14 +1,21 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import apiClient from "../api/client";
+import { useAuth } from "../context/AuthContext";
 
 const Summary = () => {
   const [allHoldings, setAllHoldings] = useState([]);
+  const { user, wallet } = useAuth();
 
   useEffect(() => {
-    axios.get("http://localhost:3002/allHoldings").then((res) => {
+    apiClient.get("/api/holdings").then((res) => {
       setAllHoldings(res.data);
     });
   }, []);
+
+  const firstName = (user?.name || "Trader").split(" ")[0];
+  const availableBalance = wallet?.available ?? 100000;
+  const reservedBalance = wallet?.reserved ?? 0;
+  const totalBalance = wallet?.balance ?? 100000;
 
   const totalInvestment = allHoldings.reduce(
     (sum, stock) => sum + stock.avg * stock.qty,
@@ -26,28 +33,28 @@ const Summary = () => {
   return (
     <>
       <div className="username">
-        <h6>Hi, Sarth!</h6>
+        <h6>Hi, {firstName}!</h6>
         <hr className="divider" />
       </div>
 
       <div className="section">
         <span>
-          <p>Equity</p>
+          <p>Virtual Wallet (Equity)</p>
         </span>
 
         <div className="data">
           <div className="first">
-            <h3>3.74k</h3>
-            <p>Margin available</p>
+            <h3>₹{availableBalance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</h3>
+            <p>Available balance</p>
           </div>
           <hr />
 
           <div className="second">
             <p>
-              Margins used <span>0</span>{" "}
+              Reserved margin <span>₹{reservedBalance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>{" "}
             </p>
             <p>
-              Opening balance <span>3.74k</span>{" "}
+              Total wallet <span>₹{totalBalance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>{" "}
             </p>
           </div>
         </div>

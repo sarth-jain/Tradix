@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import apiClient from "../api/client";
 import { VerticalGraph } from "./VerticalGraph";
 
 //import { holdings } from "../data/data";
@@ -8,8 +8,7 @@ const Holdings = () => {
   const [allHoldings, setAllHoldings] = useState([]);
 
   useEffect(() => {
-    axios.get("http://localhost:3002/allHoldings").then((res) => {
-       console.log(res.data);
+    apiClient.get("/api/holdings").then((res) => {
       setAllHoldings(res.data);
     });
   }, []);

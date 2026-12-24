@@ -16,6 +16,7 @@ function Signup() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [authToken, setAuthToken] = useState('');
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -36,16 +37,20 @@ function Signup() {
 
         try {
             if (isLogin) {
-                const res = await axios.post(`${API_URL}/login`, {
+                const res = await axios.post(`${API_URL}/api/auth/login`, {
                     email: formData.email,
                     password: formData.password,
                 });
+                localStorage.setItem('tradixToken', res.data.token);
                 localStorage.setItem('tradixUser', JSON.stringify(res.data.user));
+                setAuthToken(res.data.token);
                 setSuccess(`Welcome back, ${res.data.user.name}!`);
             } else {
-                const res = await axios.post(`${API_URL}/register`, formData);
+                const res = await axios.post(`${API_URL}/api/auth/register`, formData);
+                localStorage.setItem('tradixToken', res.data.token);
                 localStorage.setItem('tradixUser', JSON.stringify(res.data.user));
-                setSuccess(`Account created for ${res.data.user.name}!`);
+                setAuthToken(res.data.token);
+                setSuccess(`Account created for ${res.data.user.name} with ₹1,00,000 virtual funds!`);
                 setFormData({ name: '', email: '', phone: '', pan: '', password: '' });
             }
         } catch (err) {
@@ -83,7 +88,14 @@ function Signup() {
                     {success && (
                         <div className="alert alert-success" role="alert">
                             {success}{" "}
-                            <a href={DASHBOARD_URL} className="alert-link">
+                            <a
+                                href={
+                                    authToken
+                                        ? `${DASHBOARD_URL}#token=${encodeURIComponent(authToken)}`
+                                        : DASHBOARD_URL
+                                }
+                                className="alert-link"
+                            >
                                 Open Tradix Dashboard
                             </a>
                         </div>
