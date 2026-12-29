@@ -1,4 +1,5 @@
 const { ensureWalletInitialized, formatWallet } = require("../services/walletService");
+const tradingEngine = require("../services/tradingEngine");
 const { TransactionModel } = require("../model/TransactionModel");
 const { toRupees } = require("../utils/money");
 
@@ -51,7 +52,23 @@ async function getTransactions(req, res, next) {
   }
 }
 
+async function resetWallet(req, res, next) {
+  try {
+    const result = await tradingEngine.resetPortfolio(req.user.id, req.body?.confirm);
+    return res.status(200).json({
+      message: "Virtual portfolio reset to ₹1,00,000.00.",
+      wallet: result.wallet,
+    });
+  } catch (err) {
+    if (err instanceof tradingEngine.TradingError) {
+      return res.status(err.status).json({ message: err.message });
+    }
+    return next(err);
+  }
+}
+
 module.exports = {
   getWallet,
   getTransactions,
+  resetWallet,
 };

@@ -1,51 +1,54 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 function Hero() {
   return (
-    <div className="container">
-      <div className="row p-5 mt-5 mb-5">
-        <h1 className="fs-2 text-center ">
-          We pioneered the discount broking model in India. <br />
-          Now, we are breaking gorund with our technology.
-        </h1>
+    <div className="container py-5">
+      <div className="row py-4">
+        <div className="col-lg-10 mx-auto text-center">
+          <span className="tradix-badge mb-3">About Tradix</span>
+          <h1 className="fs-2 fw-bold mt-2">
+            Built to make stock market practice transparent, structured, and accessible.
+          </h1>
+        </div>
       </div>
 
-      <div className="row p-5 mt-5 border-top text-muted fs-6" style={{ lineHeight:"1.8", fontSize:"1.2 em"}}>
-        <div className="col-6 p-5">
-          <p>
-            We kick-started operations with the goal of breaking all barriers
-            that traders and investors face in India in terms of cost, support,
-            and technology. We named the platform Tradix — built to empower
-            every modern trader with fast execution, transparent pricing, and
-            cutting-edge tooling.
-          </p>{" "}
-          <p>
-            Today, our disruptive zero-brokerage models and in-house technology
-            have made Tradix one of the fastest-growing modern stock trading platforms in India.
-          </p>{" "}
-          <p>
-            Over 1.6+ crore clients place millions of orders every year through
-            our powerful ecosystem of investment platforms, contributing over
-            15% of all Indian retail trading volumes.
-          </p>
+      <div className="row g-4 mt-2 pt-4" style={{ borderTop: "1px solid var(--border-color)", lineHeight: "1.8" }}>
+        <div className="col-md-6">
+          <div className="tradix-card p-4 h-100">
+            <h5 className="fw-bold mb-3">Why Tradix Exists</h5>
+            <p className="mb-3">
+              New investors often learn market mechanics by risking real capital too early. Tradix
+              bridges that gap with an end-to-end simulated trading workspace powered by virtual INR
+              and deterministic market feeds.
+            </p>
+            <p className="mb-0">
+              From order placement and fund reservation to weighted-average cost tracking and
+              portfolio analytics, every calculation reflects practical fintech engineering.
+            </p>
+          </div>
         </div>
-        <div className="col-6 p-5">
-          <p>
-            In addition, we run a number of popular open online educational and
-            community initiatives to empower retail traders and investors.
-          </p>
 
-          <p>
-            <a href="#" style={{textDecoration:"none"}}>Rainmatter</a>, our fintech fund and incubator, has invested in several
-            fintech startups with the goal of growing the Indian capital
-            markets.
-          </p>
-
-          <p>
-            And yet, we are always up to something new every day. Catch up on
-            the latest updates on our blog or see what the media is saying about
-            us or learn more about our business and product philosophies.
-          </p>
+        <div className="col-md-6">
+          <div className="tradix-card p-4 h-100">
+            <h5 className="fw-bold mb-3">Engineering Philosophy</h5>
+            <p className="mb-3">
+              Tradix is built on the MERN stack using integer-paise monetary accounting, atomic
+              database guards, JWT-authenticated endpoints, and transparent separation between
+              factual portfolio data and AI-generated educational explanations.
+            </p>
+            <p className="mb-0">
+              Explore our{" "}
+              <Link to="/product" style={{ color: "var(--accent-secondary)" }}>
+                platform capabilities
+              </Link>{" "}
+              or{" "}
+              <Link to="/signup" style={{ color: "var(--accent-primary)" }}>
+                start a simulated account
+              </Link>
+              .
+            </p>
+          </div>
         </div>
       </div>
     </div>

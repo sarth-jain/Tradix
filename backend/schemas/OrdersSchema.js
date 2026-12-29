@@ -39,6 +39,22 @@ const OrdersSchema = new Schema(
       enum: ["PENDING", "EXECUTED", "CANCELLED", "REJECTED"],
       default: "EXECUTED",
     },
+    executedPrice: {
+      type: Number,
+      min: 0,
+    },
+    executedAt: {
+      type: Date,
+    },
+    reservedPaise: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    rejectionReason: {
+      type: String,
+      trim: true,
+    },
     idempotencyKey: {
       type: String,
       trim: true,

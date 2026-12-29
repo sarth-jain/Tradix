@@ -1,12 +1,11 @@
 const express = require("express");
-const { getWallet, getTransactions } = require("../controllers/walletController");
+const { getWallet, getTransactions, resetWallet } = require("../controllers/walletController");
 const { requireAuth } = require("../middleware/auth");
 
 const router = express.Router();
 
-router.use(requireAuth);
-
-router.get("/api/wallet", getWallet);
-router.get("/api/wallet/transactions", getTransactions);
+router.get("/api/wallet", requireAuth, getWallet);
+router.get("/api/wallet/transactions", requireAuth, getTransactions);
+router.post("/api/wallet/reset", requireAuth, resetWallet);
 
 module.exports = router;

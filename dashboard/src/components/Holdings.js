@@ -1,28 +1,31 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
+import { Link } from "react-router-dom";
 import apiClient from "../api/client";
+import GeneralContext from "./GeneralContext";
 import { VerticalGraph } from "./VerticalGraph";
 
-//import { holdings } from "../data/data";
-
-const Holdings = () => {
+const Holdings = ({ compact = false }) => {
   const [allHoldings, setAllHoldings] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const { portfolioVersion, openOrderWindow } = useContext(GeneralContext);
 
   useEffect(() => {
-    apiClient.get("/api/holdings").then((res) => {
-      setAllHoldings(res.data);
-    });
-  }, []);
+    setIsLoading(true);
+    apiClient
+      .get("/api/holdings")
+      .then((res) => setAllHoldings(res.data || []))
+      .catch(() => setAllHoldings([]))
+      .finally(() => setIsLoading(false));
+  }, [portfolioVersion]);
 
-  // const labels = ['January', 'February', 'March', 'April', 'May', 'June', 'July'];
   const labels = allHoldings.map((subArray) => subArray["name"]);
-
   const data = {
     labels,
     datasets: [
       {
-        label: "Stock Price",
+        label: "LTP (₹)",
         data: allHoldings.map((stock) => stock.price),
-        backgroundColor: "rgba(255, 99, 132, 0.5)",
+        backgroundColor: "rgba(59, 130, 246, 0.55)",
       },
     ],
   };
@@ -37,91 +40,127 @@ const Holdings = () => {
   );
   const pnl = currentValue - totalInvestment;
   const pnlPercent =
-    totalInvestment > 0 ? ((pnl / totalInvestment) * 100).toFixed(2) : 0;
+    totalInvestment > 0 ? ((pnl / totalInvestment) * 100).toFixed(2) : "0.00";
   const pnlClass = pnl >= 0 ? "profit" : "loss";
 
-  // export const data = {
-  //   labels,
-  //   datasets: [
-  // {
-  //   label: 'Dataset 1',
-  //   data: labels.map(() => faker.datatype.number({ min: 0, max: 1000 })),
-  //   backgroundColor: 'rgba(255, 99, 132, 0.5)',
-  // },
-  //     {
-  //       label: 'Dataset 2',
-  //       data: labels.map(() => faker.datatype.number({ min: 0, max: 1000 })),
-  //       backgroundColor: 'rgba(53, 162, 235, 0.5)',
-  //     },
-  //   ],
-  // };
-
   return (
-    <>
-      <h3 className="title">Holdings ({allHoldings.length})</h3>
+    <div>
+      {!compact && (
+        <div className="page-header">
+          <div>
+            <h1 className="page-title">Portfolio Holdings ({allHoldings.length})</h1>
+            <p className="page-subtitle">
+              Weighted-average buy costs and live unrealized P&L derived from your executed trades.
+            </p>
+          </div>
+          <Link to="/trade" className="btn btn-green">
+            Trade Stocks
+          </Link>
+        </div>
+      )}
 
-      <div className="order-table">
-        <table>
-          <thead>
-            <tr>
-              <th>Instrument</th>
-              <th>Qty.</th>
-              <th>Avg. cost</th>
-              <th>LTP</th>
-              <th>Cur. val</th>
-              <th>P&L</th>
-              <th>Net chg.</th>
-              <th>Day chg.</th>
-            </tr>
-          </thead>
-          <tbody>
-            {allHoldings.map((stock, index) => {
-              const curValue = stock.price * stock.qty;
-              const isProfit = curValue - stock.avg * stock.qty >= 0.0;
-              const profClass = isProfit ? "profit" : "loss";
-              const dayClass = stock.isLoss ? "loss" : "profit";
+      {compact && <h3 className="title">Current Holdings ({allHoldings.length})</h3>}
 
-              return (
-                <tr key={index}>
-                  <td>{stock.name}</td>
-                  <td>{stock.qty}</td>
-                  <td>{stock.avg.toFixed(2)}</td>
-                  <td>{stock.price.toFixed(2)}</td>
-                  <td>{curValue.toFixed(2)}</td>
-                  <td className={profClass}>
-                    {(curValue - stock.avg * stock.qty).toFixed(2)}
-                  </td>
-                  <td className={profClass}>{stock.net}</td>
-                  <td className={dayClass}>{stock.day}</td>
+      <div className={compact ? "" : "card"}>
+        {isLoading ? (
+          <div className="skeleton" style={{ height: "160px" }} />
+        ) : allHoldings.length === 0 ? (
+          <div className="empty-state">
+            <h4>No equity holdings yet</h4>
+            <p>Buy stocks from Markets or the Watchlist to start building your simulated portfolio.</p>
+            {!compact && (
+              <Link to="/trade" className="btn btn-blue">
+                Start Paper Trading
+              </Link>
+            )}
+          </div>
+        ) : (
+          <div className="order-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Instrument</th>
+                  <th>Qty.</th>
+                  <th>Avg. cost</th>
+                  <th>LTP</th>
+                  <th>Cur. val</th>
+                  <th>P&L</th>
+                  <th>Net chg.</th>
+                  <th>Trade</th>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {allHoldings.map((stock) => {
+                  const curValue = stock.price * stock.qty;
+                  const stockPnl = curValue - stock.avg * stock.qty;
+                  const profClass = stockPnl >= 0.0 ? "profit" : "loss";
+
+                  return (
+                    <tr key={stock._id || stock.name}>
+                      <td><strong>{stock.name}</strong></td>
+                      <td>
+                        {stock.qty}
+                        {stock.reservedQty > 0 ? ` (${stock.reservedQty} locked)` : ""}
+                      </td>
+                      <td>₹{stock.avg.toFixed(2)}</td>
+                      <td>₹{stock.price.toFixed(2)}</td>
+                      <td>₹{curValue.toFixed(2)}</td>
+                      <td className={profClass}>₹{stockPnl.toFixed(2)}</td>
+                      <td className={profClass}>{stock.net}</td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => openOrderWindow(stock.name, "BUY", stock.price)}
+                          className="btn btn-blue"
+                          style={{ padding: "3px 8px", fontSize: "11px", marginRight: "4px" }}
+                        >
+                          B
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openOrderWindow(stock.name, "SELL", stock.price)}
+                          className="btn btn-danger"
+                          style={{ padding: "3px 8px", fontSize: "11px" }}
+                        >
+                          S
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
-      <div className="row">
-        <div className="col">
-          <h5>
-            {totalInvestment.toFixed(2)}{" "}
-          </h5>
-          <p>Total investment</p>
-        </div>
-        <div className="col">
-          <h5>
-            {currentValue.toFixed(2)}{" "}
-          </h5>
-          <p>Current value</p>
-        </div>
-        <div className="col">
-          <h5 className={pnlClass}>
-            {pnl.toFixed(2)} ({pnl >= 0 ? "+" : ""}{pnlPercent}%)
-          </h5>
-          <p>P&L</p>
-        </div>
-      </div>
-      <VerticalGraph data={data} />
-    </>
+      {allHoldings.length > 0 && (
+        <>
+          <div className="kpi-grid" style={{ marginTop: "18px" }}>
+            <div className="card">
+              <div className="kpi-label">Total Investment</div>
+              <div className="kpi-value">₹{totalInvestment.toFixed(2)}</div>
+            </div>
+            <div className="card">
+              <div className="kpi-label">Current Value</div>
+              <div className="kpi-value">₹{currentValue.toFixed(2)}</div>
+            </div>
+            <div className="card">
+              <div className="kpi-label">Unrealized P&L</div>
+              <div className={`kpi-value ${pnlClass}`}>
+                ₹{pnl.toFixed(2)} ({pnl >= 0 ? "+" : ""}
+                {pnlPercent}%)
+              </div>
+            </div>
+          </div>
+          {!compact && (
+            <div className="card">
+              <VerticalGraph data={data} />
+            </div>
+          )}
+        </>
+      )}
+    </div>
   );
 };
 

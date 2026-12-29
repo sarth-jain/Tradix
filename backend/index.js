@@ -10,6 +10,8 @@ const { UsersModel } = require("./model/UsersModel");
 const authRoutes = require("./routes/authRoutes");
 const walletRoutes = require("./routes/walletRoutes");
 const portfolioRoutes = require("./routes/portfolioRoutes");
+const marketRoutes = require("./routes/marketRoutes");
+const preferencesRoutes = require("./routes/preferencesRoutes");
 
 const app = express();
 
@@ -36,6 +38,8 @@ app.get("/health", (req, res) => {
 app.use(authRoutes);
 app.use(walletRoutes);
 app.use(portfolioRoutes);
+app.use(marketRoutes);
+app.use(preferencesRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found." });

@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext, useCallback } from "react";
 import apiClient from "../api/client";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
+import GeneralContext from "./GeneralContext";
 
 const formatINR = (amount) =>
   `₹${Number(amount || 0).toLocaleString("en-IN", {
@@ -10,11 +12,14 @@ const formatINR = (amount) =>
 
 const Funds = () => {
   const { wallet, refreshAccount } = useAuth();
+  const { portfolioVersion, triggerRefresh } = useContext(GeneralContext);
+  const { showToast } = useToast();
   const [transactions, setTransactions] = useState([]);
   const [loadingTx, setLoadingTx] = useState(true);
+  const [isResetting, setIsResetting] = useState(false);
 
-  useEffect(() => {
-    refreshAccount();
+  const fetchTransactions = useCallback(() => {
+    setLoadingTx(true);
     apiClient
       .get("/api/wallet/transactions?limit=15")
       .then((res) => {
@@ -24,55 +29,89 @@ const Funds = () => {
         setTransactions([]);
       })
       .finally(() => setLoadingTx(false));
-  }, [refreshAccount]);
+  }, []);
+
+  useEffect(() => {
+    refreshAccount();
+    fetchTransactions();
+  }, [refreshAccount, fetchTransactions, portfolioVersion]);
+
+  const handleResetPortfolio = async () => {
+    const confirmed = window.confirm(
+      "Are you sure you want to reset your virtual portfolio? This will clear all holdings and orders and restore ₹1,00,000.00."
+    );
+    if (!confirmed) return;
+
+    setIsResetting(true);
+    try {
+      const res = await apiClient.post("/api/wallet/reset", { confirm: true });
+      await refreshAccount();
+      triggerRefresh();
+      showToast(res.data.message || "Virtual portfolio reset to ₹1,00,000.00.", "success");
+    } catch (err) {
+      showToast(err.response?.data?.message || "Failed to reset portfolio.", "error");
+    } finally {
+      setIsResetting(false);
+    }
+  };
 
   return (
-    <>
-      <div className="funds">
-        <p>Simulated Paper Trading Wallet — All funds are virtual (INR)</p>
+    <div>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Virtual Wallet & Ledger</h1>
+          <p className="page-subtitle">
+            Simulated paper trading capital in integer paise. No real money is involved.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-danger"
+          onClick={handleResetPortfolio}
+          disabled={isResetting}
+        >
+          {isResetting ? "Resetting..." : "Reset Virtual Portfolio"}
+        </button>
       </div>
 
       <div className="row">
         <div className="col">
-          <span>
-            <p>Virtual Equity Wallet</p>
-          </span>
+          <h3 className="title">Virtual Equity Wallet</h3>
 
           <div className="table">
             <div className="data">
-              <p>Available cash</p>
-              <p className="imp colored">{formatINR(wallet?.available)}</p>
+              <p style={{ color: "var(--text-muted)" }}>Available cash</p>
+              <strong className="profit">{formatINR(wallet?.available)}</strong>
             </div>
             <div className="data">
-              <p>Reserved margin</p>
-              <p className="imp">{formatINR(wallet?.reserved)}</p>
+              <p style={{ color: "var(--text-muted)" }}>Reserved margin</p>
+              <strong>{formatINR(wallet?.reserved)}</strong>
             </div>
             <div className="data">
-              <p>Total wallet balance</p>
-              <p className="imp">{formatINR(wallet?.balance)}</p>
+              <p style={{ color: "var(--text-muted)" }}>Total wallet balance</p>
+              <strong>{formatINR(wallet?.balance)}</strong>
             </div>
-            <hr />
             <div className="data">
-              <p>Realized P&L</p>
-              <p className={(wallet?.realizedPnl || 0) >= 0 ? "profit" : "loss"}>
+              <p style={{ color: "var(--text-muted)" }}>Realized P&L</p>
+              <strong className={(wallet?.realizedPnl || 0) >= 0 ? "profit" : "loss"}>
                 {formatINR(wallet?.realizedPnl)}
-              </p>
+              </strong>
             </div>
             <div className="data">
-              <p>Initial virtual grant</p>
-              <p>{wallet?.initialGrantIssued ? "₹1,00,000.00 (Issued)" : "Pending"}</p>
+              <p style={{ color: "var(--text-muted)" }}>Initial virtual grant</p>
+              <strong>{wallet?.initialGrantIssued ? "₹1,00,000.00 (Issued)" : "Pending"}</strong>
             </div>
           </div>
         </div>
 
         <div className="col">
-          <span>
-            <p>Recent Wallet Ledger</p>
-          </span>
+          <h3 className="title">Recent Wallet Ledger</h3>
           {loadingTx ? (
-            <p style={{ fontSize: "13px", color: "#64748B" }}>Loading transactions...</p>
+            <div className="skeleton" style={{ height: "160px" }} />
           ) : transactions.length === 0 ? (
-            <p style={{ fontSize: "13px", color: "#64748B" }}>No wallet transactions recorded yet.</p>
+            <div className="empty-state">
+              <p>No wallet transactions recorded yet.</p>
+            </div>
           ) : (
             <div className="order-table">
               <table>
@@ -87,7 +126,7 @@ const Funds = () => {
                 <tbody>
                   {transactions.map((tx) => (
                     <tr key={tx.id}>
-                      <td>{tx.type}</td>
+                      <td><strong>{tx.type}</strong></td>
                       <td>{tx.description || tx.symbol || "-"}</td>
                       <td>{formatINR(tx.amount)}</td>
                       <td>{formatINR(tx.balanceAfter)}</td>
@@ -99,7 +138,7 @@ const Funds = () => {
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

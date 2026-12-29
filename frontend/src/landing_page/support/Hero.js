@@ -1,29 +1,37 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 function Hero() {
   return (
-    <section className="container-fluid" id="supportHero">
-      <div className="p-5" id="supportWrapper">
-        <h4>Support Portal</h4>
-        <a href="">Track Tickets</a>
-      </div>
-
-      <div className="row p-5" >
-        <div className="col-6 p-3">
-          <h1 className="fs-3">
-            Search for an answer or browse help topics to create a ticket
-          </h1>
-          <input placeholder="Eg. how do I activate F&O, why is my order getting rejected.."></input>{" "}
-          <br />
-          <a href="">Track account opening</a>
-          <a href="" className="mx-3">Track segment activation</a>
-          <a href="" className="ml-3">Intraday margin</a>
-          <a href="" className="mx-3">Tradix user manual</a>
+    <section className="container-fluid py-5" id="supportHero">
+      <div className="container">
+        <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <h4 className="mb-0 text-white fw-bold">Tradix Help & Support</h4>
+          <Link to="/pricing" className="text-decoration-none">
+            Simulated Trading Rules →
+          </Link>
         </div>
-        <div className="col-6 p-3">
-          <h1 className="fs-3">Featured</h1>
-          1.<a href="">Current Takeovers and Delisting - January 2024</a> <br />
-          2.<a href="">Latest Intraday leverages - MIS & CO</a>
+
+        <div className="row g-4 align-items-center">
+          <div className="col-lg-7">
+            <h1 className="fs-3 text-white fw-bold mb-3">
+              Learn how paper trading, virtual wallets, and limit orders work
+            </h1>
+            <input
+              placeholder="Browse help topics below (e.g., virtual balance, limit orders, reset)"
+              aria-label="Help topic search"
+            />
+          </div>
+          <div className="col-lg-5">
+            <div className="p-4 rounded-3" style={{ backgroundColor: "rgba(15, 23, 42, 0.45)" }}>
+              <h5 className="text-white fw-bold mb-3">Quick Links</h5>
+              <div className="d-flex flex-column gap-2">
+                <Link to="/signup">Create a Free Simulated Account</Link>
+                <Link to="/signup?mode=login">Login to Existing Account</Link>
+                <Link to="/pricing">How Limit Orders Reserve Funds</Link>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

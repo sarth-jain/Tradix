@@ -4,22 +4,22 @@ const {
   getPositions,
   getOrders,
   createOrder,
+  cancelOrder,
 } = require("../controllers/portfolioController");
 const { requireAuth } = require("../middleware/auth");
 
 const router = express.Router();
 
-router.use(requireAuth);
-
-router.get("/api/holdings", getHoldings);
-router.get("/api/positions", getPositions);
-router.get("/api/orders", getOrders);
-router.post("/api/orders", createOrder);
+router.get("/api/holdings", requireAuth, getHoldings);
+router.get("/api/positions", requireAuth, getPositions);
+router.get("/api/orders", requireAuth, getOrders);
+router.post("/api/orders", requireAuth, createOrder);
+router.post("/api/orders/:id/cancel", requireAuth, cancelOrder);
 
 // Legacy aliases preserved (now protected & user-scoped)
-router.get("/allHoldings", getHoldings);
-router.get("/allPositions", getPositions);
-router.get("/allOrders", getOrders);
-router.post("/newOrder", createOrder);
+router.get("/allHoldings", requireAuth, getHoldings);
+router.get("/allPositions", requireAuth, getPositions);
+router.get("/allOrders", requireAuth, getOrders);
+router.post("/newOrder", requireAuth, createOrder);
 
 module.exports = router;

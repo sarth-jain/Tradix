@@ -1,60 +1,57 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import Hero from "./Hero";
-import LeftSection from "./LeftSection";
-import RightSection from "./RightSection";
-import Universe from "./Universe";
+
+const MODULES = [
+  {
+    name: "Tradix Terminal",
+    badge: "Paper Trading",
+    description:
+      "Execute simulated BUY and SELL orders (Market & Limit) with live demo quotes, atomic balance checks, and idempotency protection.",
+  },
+  {
+    name: "Tradix Analytics",
+    badge: "Portfolio Insights",
+    description:
+      "Review realized vs unrealized P&L, weighted-average purchase prices, sector allocation, and diversification metrics.",
+  },
+  {
+    name: "Tradix Market Explorer",
+    badge: "Demo Feed",
+    description:
+      "Search and filter NSE equities by sector, market cap, volume, and P/E ratio with interactive historical charts.",
+  },
+  {
+    name: "Tradix Journal & Alerts",
+    badge: "Discipline Tools",
+    description:
+      "Track trade entries, personal strategy notes, win rates, and target price alerts in one isolated workspace.",
+  },
+];
 
 function ProductsPage() {
   return (
     <>
-      <Hero></Hero>
-      <LeftSection
-        imageURL="media/images/kite.png"
-        productName="Tradix Terminal"
-        productDescription="Our ultra-fast flagship trading platform with streaming market data, advanced charts, an elegant UI, and more. Enjoy the Tradix experience seamlessly on your Android and iOS devices."
-        tryDemo=""
-        learnMore=""
-        googlePlay=""
-        appStore=""
-      ></LeftSection>
-      <RightSection
-        imageURL="media/images/console.png"
-        productName="Console"
-        productDescription="The central dashboard for your Tradix account. Gain insights into your trades and investments with in-depth reports and visualisations."
-        learnMore=""
-      ></RightSection>
-      <LeftSection
-        imageURL="media/images/coin.png"
-        productName="Tradix Coin"
-        productDescription="Buy direct mutual funds online, commission-free, delivered directly to your Demat account. Enjoy the investment experience on your Android and iOS devices."
-        tryDemo=""
-        learnMore=""
-        googlePlay=""
-        appStore=""
-      ></LeftSection>
-      <RightSection
-        imageURL="media/images/kiteconnect.png"
-        productName="Tradix Connect API"
-        productDescription="Build powerful trading platforms and experiences with our super simple HTTP/JSON APIs. If you are a startup, build your investment app and showcase it to our clientbase."
-        learnMore=""
-      ></RightSection>
-      <LeftSection
-        imageURL="media/images/varsity.png"
-        productName="Tradix Varsity Mobile"
-        productDescription="An easy to grasp, collection of stock market lessons with in-depth coverage and illustrations. Content is broken down into bite-size cards to help you learn on the go."
-        tryDemo=""
-        learnMore=""
-        googlePlay=""
-        appStore=""
-      ></LeftSection>
-
-      <p className="text-center mb-5">
-        Want to know more about our Technology stack? Checkout{" "}
-        <a href="">Tradix.tech</a> blog
-      </p>
-
-      <Universe>
-      </Universe>
+      <Hero />
+      <div className="container py-5">
+        <div className="row g-4">
+          {MODULES.map((mod) => (
+            <div className="col-md-6" key={mod.name}>
+              <div className="tradix-card tradix-card-hover p-4 h-100">
+                <span className="tradix-badge mb-3">{mod.badge}</span>
+                <h4 className="fw-bold mb-2">{mod.name}</h4>
+                <p className="text-muted mb-3">{mod.description}</p>
+                <Link
+                  to="/signup"
+                  style={{ color: "var(--accent-secondary)", fontWeight: 600, textDecoration: "none" }}
+                >
+                  Try in Dashboard →
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </>
   );
 }

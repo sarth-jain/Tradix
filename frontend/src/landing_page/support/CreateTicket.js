@@ -1,97 +1,60 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 const categories = [
   {
-    title: "Account Opening",
-    icon: "fa fa-plus-circle",
+    title: "Account & Authentication",
+    icon: "fa-solid fa-user-shield",
     links: [
-      "Online Account Opening",
-      "Offline Account Opening",
-      "Company, Partnership and HUF Account Opening",
-      "NRI Account Opening",
-      "Charges at Tradix",
-      "Tradix 3-in-1 Partner Account",
-      "Getting Started",
+      { label: "Create Free Account", to: "/signup" },
+      { label: "Login to Workspace", to: "/signup?mode=login" },
+      { label: "About Tradix Platform", to: "/about" },
     ],
   },
   {
-    title: "Your Tradix Account",
-    icon: "fa fa-user",
+    title: "Virtual Wallet & Rules",
+    icon: "fa-solid fa-wallet",
     links: [
-      "Profile",
-      "Bank and DP Account",
-      "Nomination",
-      "DDPI / POA",
-      "Segment Activation",
-      "Password / 2FA",
+      { label: "₹1,00,000 Initial Capital", to: "/pricing" },
+      { label: "Market vs Limit Execution", to: "/pricing" },
+      { label: "Resetting Your Portfolio", to: "/pricing" },
     ],
   },
   {
-    title: "Trading and Markets",
-    icon: "fa fa-line-chart",
+    title: "Platform Modules",
+    icon: "fa-solid fa-layer-group",
     links: [
-      "Tradix Terminal — Web and app",
-      "Order Types",
-      "GTT — Good Till Triggered",
-      "Basket Orders",
-      "Smallcase",
-      "Sensibull",
-      "Streak",
-    ],
-  },
-  {
-    title: "Funds",
-    icon: "fa fa-money",
-    links: [
-      "Add Funds",
-      "Withdraw Funds",
-      "Add Bank Account",
-      "Payment Gateway Issues",
-      "DP charges",
-    ],
-  },
-  {
-    title: "Console",
-    icon: "fa fa-bar-chart",
-    links: [
-      "Portfolio",
-      "P&L / Tax Reports",
-      "Ledger",
-      "Contract Notes",
-      "LTCG Statement",
-    ],
-  },
-  {
-    title: "Tradix Coin — Mutual Funds",
-    icon: "fa fa-circle",
-    links: [
-      "Tradix Coin App and Web",
-      "Mutual Fund Order",
-      "SIP",
-      "Lumpsum Investment",
-      "Redemption / Withdrawal",
+      { label: "Tradix Terminal Overview", to: "/product" },
+      { label: "Portfolio Analytics", to: "/product" },
+      { label: "Market Explorer (Demo Feed)", to: "/product" },
     ],
   },
 ];
 
 function CreateTicket() {
   return (
-    <div className="container">
-      <div className="row p-3 mt-3 mb-5">
-        <h1 className="mb-4">To create a Ticket, select a relevant topic</h1>
-        {categories.map((cat, i) => (
-          <div className="col-4 p-4 mt-3" key={i}>
-            <h4>
-              <i className={cat.icon} aria-hidden="true"></i> {cat.title}
-            </h4>
-            {cat.links.map((link, j) => (
-              <span key={j}>
-                <a href="" style={{ textDecoration: "none", lineHeight: "2.5" }}>
-                  {link}
-                </a>
-                <br />
-              </span>
-            ))}
+    <div className="container py-5">
+      <h2 className="fw-bold mb-4">Browse Help Topics</h2>
+      <div className="row g-4">
+        {categories.map((cat) => (
+          <div className="col-md-4" key={cat.title}>
+            <div className="tradix-card p-4 h-100">
+              <h5 className="fw-bold mb-3">
+                <i className={`${cat.icon} me-2`} style={{ color: "var(--accent-secondary)" }}></i>
+                {cat.title}
+              </h5>
+              <div className="d-flex flex-column gap-2">
+                {cat.links.map((item) => (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    style={{ textDecoration: "none", color: "var(--accent-secondary)" }}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         ))}
       </div>

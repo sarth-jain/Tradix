@@ -11,15 +11,26 @@
   - [x] Fix `HoldingsModel` import, `mongoose.connect` async startup, and order input validation
   - [x] Add `GET /health`, centralized 404/error middleware, and `backend/.env.example`
   - [x] Fix `Watchlist.js` up-arrow styling, unused imports, and `BuyActionWindow.js` validation/async state
-- [x] **Phase 2: Authentication, Virtual Wallet & User-Scoped Core** *(Ready for commit)*
+- [x] **Phase 2: Authentication, Virtual Wallet & User-Scoped Core** *(Committed & pushed: `b1455f9`)*
   - [x] Modularize backend (`config/`, `middleware/`, `controllers/`, `routes/`, `services/`, `utils/`)
   - [x] Implement JWT issuance (`signAuthToken`) and `requireAuth` Bearer middleware
   - [x] Implement `WalletModel` & `TransactionModel` with integer-paise monetary helpers (`toPaise` / `toRupees`)
   - [x] Guarantee one-time ₹1,00,000 (`10000000` paise) virtual wallet initialization via atomic `$setOnInsert`
   - [x] Scope `Holdings`, `Orders`, and `Positions` schemas/endpoints to `req.user.id`
   - [x] Wire `apiClient` Bearer interceptor, `AuthContext`, `AuthGate`, `Menu` logout, `Summary`, and `Funds` wallet ledger in `dashboard`, plus JWT handoff in `frontend/Signup.js`
-- [ ] **Phase 3: UI/UX Redesign, Tradix Landing Page & Dark/Light Mode**
-- [ ] **Phase 4: Paper Trading Engine & Portfolio Analytics**
+- [x] **Phase 3: UI/UX Redesign, Tradix Landing Page & Dark/Light Mode** *(Ready for commit)*
+  - [x] Backend `UserPreferencesModel` + `GET /api/preferences` & `PUT /api/preferences` for persistent theme, default order type, and AI consent
+  - [x] Tradix CSS design tokens (`#0B1120`, `#111827`, `#10B981`, `#3B82F6`, `#F8FAFC`, `#EF4444`, `#94A3B8`) + Inter/Manrope fonts
+  - [x] Original Tradix Landing Page (Hero with interactive preview, Features grid, Paper Trading steps, Portfolio Analytics & AI overview, FAQ accordion, Footer, zero fabricated claims/warnings)
+  - [x] Responsive Dashboard shell with collapsible Sidebar, TopBar (NIFTY 50/SENSEX, theme toggle, wallet badge, profile menu), Skeleton loaders, Toast notifications, Overview KPIs, Markets view, Paper Trading view, and Profile & Settings view
+- [x] **Phase 4A: Deterministic Market Data Service & Atomic Paper Trading Engine** *(Ready for commit)*
+  - [x] Deterministic Indian equity & index market data service (20 NSE stocks, sectors, volume, market cap, P/E, OHLCV history, 15s cache, explicit demo labeling)
+  - [x] Atomic BUY/SELL Market & Limit order execution engine with weighted-average cost tracking
+  - [x] Reserve & release funds (`reservedPaise`) and shares (`reservedQty`) for pending limit orders + cancellation
+  - [x] Idempotency key deduplication and concurrent order safety (`$expr` atomic conditional updates)
+  - [x] Portfolio reset (`POST /api/wallet/reset`) with explicit confirmation
+  - [x] Dashboard Watchlist search, TopBar indices, BUY/SELL/LIMIT order modal, Orders cancel UI, and Funds reset UI
+- [ ] **Phase 4B: Advanced Portfolio Analytics** (sector/stock allocation, concentration, diversification, Recharts)
 - [ ] **Phase 5: Market Data Service, Stock Screener, Watchlists & Heatmap**
 - [ ] **Phase 6: Price Alerts, Notifications, Trading Journal & Financial Calculators**
 - [ ] **Phase 7: Tradix AI Assistant**
@@ -55,7 +66,7 @@
 
 ---
 
-### Milestone 2 — JWT Authentication, Virtual Wallet (₹1,00,000) & User-Scoped Core
+### Milestone 2 — JWT Authentication, Virtual Wallet (₹1,00,000) & User-Scoped Core (`b1455f9`)
 
 1. **What was implemented**:
    - Modularized backend architecture (`config/`, `middleware/`, `controllers/`, `routes/`, `services/`, `utils/`).
@@ -103,12 +114,93 @@
 
 ---
 
+### Milestone 3 (Phase 4A) — Deterministic Market Data Service & Atomic Paper Trading Engine
+
+1. **What was implemented**:
+   - **Market Data Service (`marketDataService.js`)**: Reusable service providing 20 major Indian NSE stocks (`RELIANCE`, `TCS`, `HDFCBANK`, `INFY`, `ICICIBANK`, etc.), 4 indices (`NIFTY 50`, `SENSEX`, `BANKNIFTY`, `NIFTYIT`), search/sector filtering, sorting, pagination, deterministic 7–180 day OHLCV candle history, 15s TTL caching, and explicit `isDemoData: true` / `"Tradix Demo Market Feed"` labels.
+   - **Paper Trading Engine (`tradingEngine.js`)**: Full BUY/SELL Market & Limit order engine with weighted-average purchase price calculation, realized P&L tracking, pending limit fund/share reservation and cancellation, idempotency key deduplication, atomic concurrency guards, and portfolio reset.
+   - **Dashboard Trading Integration**: Live demo market quotes in `TopBar` & `Watchlist` (with search), unified BUY/SELL + MARKET/LIMIT modal in `BuyActionWindow.js`, `PENDING` order cancellation in `Orders.js`, quick B/S buttons + enriched unrealized P&L in `Holdings.js`, and confirmed portfolio reset in `Funds.js`.
+2. **Why this feature is required**:
+   - Transforms Tradix from a static order-logging demo into a real paper trading simulator where every trade enforces financial rules, updates holdings accurately, and tracks realized vs unrealized P&L.
+3. **How it works internally**:
+   - **Market Orders**: Execute immediately at `quote.price`.
+   - **Limit Orders**:
+     - `LIMIT BUY` with `limitPrice >= marketPrice` fills immediately; otherwise enters `PENDING` and reserves `qty * limitPrice` in `wallet.reservedPaise`.
+     - `LIMIT SELL` with `limitPrice <= marketPrice` fills immediately; otherwise enters `PENDING` and locks `qty` in `holding.reservedQty` so the same shares cannot be sold twice.
+   - **Weighted Average Cost**: `newAvgPaise = Math.round((oldQty * oldAvgPaise + buyQty * execPricePaise) / (oldQty + buyQty))`.
+   - **Atomic Concurrency Guard**: Uses MongoDB `findOneAndUpdate` with `$expr` preconditions (`balancePaise - reservedPaise >= costPaise` for BUY; `qty - reservedQty >= sellQty` for SELL) plus compensating rollbacks if downstream writes fail. Works on both standalone MongoDB and replica sets.
+   - **Idempotency**: Compound unique partial index `{ userId: 1, idempotencyKey: 1 }` prevents double execution on network retries or double-clicks.
+4. **Files created/modified**:
+   - Created: `backend/services/marketDataService.js`, `backend/controllers/marketController.js`, `backend/routes/marketRoutes.js`, `backend/services/tradingEngine.js`
+   - Modified: `backend/index.js`, `backend/schemas/HoldingsSchema.js`, `backend/schemas/OrdersSchema.js`, `backend/controllers/portfolioController.js`, `backend/controllers/walletController.js`, `backend/routes/portfolioRoutes.js`, `backend/routes/walletRoutes.js`, `dashboard/src/components/Dashboard.js`, `dashboard/src/components/GeneralContext.js`, `dashboard/src/components/BuyActionWindow.js`, `dashboard/src/components/Watchlist.js`, `dashboard/src/components/TopBar.js`, `dashboard/src/components/Orders.js`, `dashboard/src/components/Holdings.js`, `dashboard/src/components/Summary.js`, `dashboard/src/components/Funds.js`
+5. **Frontend ↔ Backend communication**:
+   - `BuyActionWindow.js` generates a per-modal `idempotencyKey`, fetches live demo quote & available shares, posts to `POST /api/orders`, and calls `refreshAccount()` + `triggerRefresh()` so `Summary`, `Holdings`, `Orders`, and `Funds` update immediately.
+6. **MongoDB storage/retrieval**:
+   - `HoldingsSchema` tracks `qty`, `reservedQty`, `avg`, `avgPaise`.
+   - `OrdersSchema` tracks `orderType`, `status`, `executedPrice`, `reservedPaise`, `rejectionReason`, and `idempotencyKey`.
+   - `WalletModel` tracks `balancePaise`, `reservedPaise`, and `realizedPnlPaise`.
+7. **Key technical decisions**:
+   - Used route-level `requireAuth` instead of `router.use(requireAuth)` on unprefixed Express routers so public market endpoints (`/api/market/*`) aren't intercepted.
+   - Used atomic conditional `$expr` updates instead of `session.withTransaction()` so atomicity works on both standalone MongoDB and Atlas replica sets.
+8. **Edge cases handled**:
+   - Fractional/zero/negative quantities (`400`), unknown stock symbols (`400`), insufficient balance (`400` + `REJECTED` order), insufficient/locked shares (`400` + `REJECTED` order), duplicate idempotency keys (`200` replay without double-debit), concurrent BUY race conditions, cancelling non-PENDING orders (`400`), cross-user cancel attempts (`404`), and portfolio reset without `confirm: true` (`400`).
+9. **Security considerations**:
+   - `MARKET` execution prices are resolved strictly server-side from `marketDataService`.
+   - Cancel and reset routes strictly filter by `userId: req.user.id`.
+10. **Verification status**:
+    - Live MongoDB end-to-end verification passed (`ALL_LIVE_TRADING_TESTS_PASSED`): verified market search/filter/history, register/409/401, invalid inputs, market BUY, idempotency replay, weighted average cost, insufficient funds/holdings, market SELL, limit BUY reserve + cancel, limit SELL share lock + cancel, cross-user isolation, 3-way concurrent BUY race condition, and portfolio reset (with automatic test data cleanup).
+    - `dashboard` production build (`npm run build`) compiled cleanly with zero warnings (`exit code 0`).
+11. **Interview Q&A**:
+    - *Q: How do you prevent race conditions when two concurrent BUY requests arrive at the same time?* → Atomic MongoDB `findOneAndUpdate` with an `$expr` condition checking `balancePaise - reservedPaise >= totalCostPaise` in the filter itself. MongoDB evaluates the filter and applies `$inc` atomically per document.
+    - *Q: How does idempotency work for order placement?* → The client generates a unique `idempotencyKey` per order dialog and sends it with `POST /api/orders`. A unique partial index on `{ userId, idempotencyKey }` ensures duplicate submissions return the original order instead of executing twice.
+    - *Q: Why separate `balancePaise` and `reservedPaise` instead of subtracting immediately on pending limit buys?* → Separating total balance from reserved margin lets users see both total cash and locked margin, and makes cancellation cleanly release `reservedPaise`.
+    - *Q: Why must the backend look up `MARKET` order prices itself instead of trusting `req.body.price`?* → Trusting client prices allows trivial price-tampering exploits; resolving market prices server-side ensures integrity.
+
+---
+
+### Milestone 4 (Phase 3) — UI/UX Redesign, Dark/Light Mode & Persistent Preferences
+
+1. **What was implemented**:
+   - **Backend User Preferences (`UserPreferencesSchema.js`, `UserPreferencesModel.js`, `preferencesController.js`, `preferencesRoutes.js`)**: Protected `GET /api/preferences` and `PUT /api/preferences` endpoints persisting `theme` (`"dark" | "light"`), `defaultOrderType` (`"MARKET" | "LIMIT"`), and `aiPortfolioConsent` (`Boolean`) per user.
+   - **Original Tradix Landing Page (`frontend/`)**: Redesigned Hero with interactive workspace preview tabs, Features grid, 4-step Paper Trading flow, Analytics & AI education cards, interactive FAQ accordion, and clean Footer/About/Products/Support/Pricing/Signup pages with Inter & Manrope typography and zero fabricated statistics or Zerodha copy.
+   - **Responsive Fintech Dashboard Shell (`dashboard/`)**: Collapsible mobile/desktop Sidebar with 14 structured routes, TopBar with demo NIFTY 50/SENSEX pills, Dark/Light mode toggle, Toast notification stack (`ToastContext`), Skeleton loading placeholders, Overview KPI dashboard (`Summary.js`), `MarketsView`, `PaperTradingView`, `SettingsView`, and dark/light modal styling for `BuyActionWindow.js` and `AuthGate.js`.
+2. **Why it is required**:
+   - Gives Tradix an independent, recruiter-ready fintech brand identity, responsive mobile/tablet/desktop ergonomics, and persistent dark/light preferences.
+   - Keeps upcoming Phase 4B–7 sidebar routes cleanly routed to honest `UpcomingModuleCard` placeholders without any fake placeholder data.
+3. **How it works internally**:
+   - Both `frontend` and `dashboard` store CSS design tokens under `[data-theme="dark"]` and `[data-theme="light"]` in `index.css` and toggle `document.documentElement.setAttribute("data-theme", theme)`.
+   - `dashboard/src/context/ThemeContext.js` loads initial theme from `localStorage` to avoid flash-of-wrong-theme, syncs with `GET /api/preferences` after login, and persists updates via `PUT /api/preferences`.
+   - `ToastContext.js` manages an auto-expiring toast queue (`3.8s`) displayed globally above modals and content.
+4. **Files created/modified**:
+   - Created: `backend/schemas/UserPreferencesSchema.js`, `backend/model/UserPreferencesModel.js`, `backend/controllers/preferencesController.js`, `backend/routes/preferencesRoutes.js`, `frontend/src/context/ThemeContext.js`, `frontend/src/landing_page/home/Features.js`, `frontend/src/landing_page/home/PaperTradingSection.js`, `frontend/src/landing_page/home/AnalyticsAndAiSection.js`, `frontend/src/landing_page/home/FaqSection.js`, `dashboard/src/context/ThemeContext.js`, `dashboard/src/context/ToastContext.js`, `dashboard/src/components/Sidebar.js`, `dashboard/src/components/MarketsView.js`, `dashboard/src/components/PaperTradingView.js`, `dashboard/src/components/SettingsView.js`, `dashboard/src/components/UpcomingModuleCard.js`
+   - Modified: `backend/index.js`, `frontend/public/index.html`, `frontend/src/index.css`, `frontend/src/index.js`, `frontend/src/landing_page/Navbar.js`, `frontend/src/landing_page/Footer.js`, `frontend/src/landing_page/OpenAccount.js`, `frontend/src/landing_page/home/HomePage.js`, `frontend/src/landing_page/home/Hero.js`, `frontend/src/landing_page/signup/Signup.js`, `frontend/src/landing_page/about/Hero.js`, `frontend/src/landing_page/about/Team.js`, `frontend/src/landing_page/pricing/Hero.js`, `frontend/src/landing_page/pricing/Brokerage.js`, `frontend/src/landing_page/products/Hero.js`, `frontend/src/landing_page/products/ProductsPage.js`, `frontend/src/landing_page/support/Hero.js`, `frontend/src/landing_page/support/CreateTicket.js`, `dashboard/public/index.html`, `dashboard/src/index.css`, `dashboard/src/index.js`, `dashboard/src/components/Home.js`, `dashboard/src/components/Dashboard.js`, `dashboard/src/components/TopBar.js`, `dashboard/src/components/Summary.js`, `dashboard/src/components/Holdings.js`, `dashboard/src/components/Orders.js`, `dashboard/src/components/Funds.js`, `dashboard/src/components/Watchlist.js`, `dashboard/src/components/BuyActionWindow.js`, `dashboard/src/components/BuyActionWindow.css`, `dashboard/src/components/AuthGate.js`
+5. **Frontend ↔ Backend communication**:
+   - `ThemeContext` fetches `GET /api/preferences` upon authentication and sends `PUT /api/preferences` when the user toggles theme, changes `defaultOrderType`, or toggles `aiPortfolioConsent`.
+6. **MongoDB storage/retrieval**:
+   - `UserPreferencesModel` uses a unique `userId` index and `findOneAndUpdate` with `upsert: true` so every user has at most one preferences document.
+7. **Key technical decisions**:
+   - Used CSS custom properties (`var(--bg-primary)`, `var(--bg-secondary)`, etc.) with `[data-theme]` instead of duplicating styles or introducing heavy CSS-in-JS libraries.
+   - Added an optimistic local update (`localStorage`) alongside async backend `PUT /api/preferences` so theme switching feels instantaneous.
+8. **Edge cases handled**:
+   - Invalid `theme` / `defaultOrderType` / non-boolean `aiPortfolioConsent` rejected with `400`; unauthenticated `/api/preferences` rejected with `401`; mobile sidebar auto-closes on navigation click and backdrop click; duplicate `<TopBar />` removed from `Home.js`.
+9. **Security considerations**:
+   - Preferences routes derive `userId` strictly from `req.user.id` and whitelist only `theme`, `defaultOrderType`, and `aiPortfolioConsent` updates (preventing mass-assignment of `userId` or `_id`).
+10. **Verification status**:
+    - Backend preferences auth/validation test passed (`PREFERENCES_OFFLINE_CHECKS_PASSED`, `exit code 0`): verified `401` without JWT and `400` validation rejections on invalid `theme`, `defaultOrderType`, and `aiPortfolioConsent`. *(Note: live MongoDB Atlas SRV DNS lookup returned `ENOTFOUND` during this session's network check, so live MongoDB write for `/api/preferences` was not run in this step.)*
+    - `frontend` production build (`npm run build`) **compiled successfully with zero warnings** (`exit code 0`).
+    - `dashboard` production build (`npm run build`) **compiled successfully with zero warnings** (`exit code 0`).
+11. **Interview Q&A**:
+    - *Q: How do you implement persistent dark/light mode across sessions and devices without a flash of wrong theme?* → Store the theme in `localStorage` for immediate pre-paint application via `data-theme`, and sync with MongoDB (`GET/PUT /api/preferences`) once authenticated so preferences follow the user across devices.
+    - *Q: How do you prevent mass-assignment vulnerabilities in `PUT /api/preferences`?* → Explicitly pick and validate only allowed keys (`theme`, `defaultOrderType`, `aiPortfolioConsent`) into an `updates` object instead of spreading `req.body` directly into `findOneAndUpdate`.
+    - *Q: Why use CSS variables (`--bg-primary`, `--text-primary`) for theming instead of conditional inline styles everywhere?* → CSS variables centralize design tokens in one stylesheet, avoid re-rendering JS style objects across component trees, and keep dark/light transitions smooth.
+
+---
+
 ## 3. Remaining Roadmap
 
-1. **Commit Milestone 2** (pending user approval).
-2. **Phase 3 — UI/UX Redesign & Dark/Light Mode**: Centralized Tradix design tokens (`#0B1120`, `#111827`, `#10B981`, `#3B82F6`, `#F8FAFC`, `#EF4444`, `#94A3B8`), Inter/Manrope typography, persistent theme toggle, redesigned Landing Page, and responsive Dashboard layout with 13-item sidebar.
-3. **Phase 4 — Paper Trading Engine & Portfolio Analytics**: Atomic BUY/SELL execution (market & limit), fund reservation/release, weighted-average purchase price, realized/unrealized P&L, idempotency keys, portfolio reset, and Recharts analytics.
-4. **Phase 5 — Market Data Service, Stock Screener, Watchlists & Heatmap**: Deterministic Indian stock market catalog (NSE/BSE), caching, screener with search/sort/filter/pagination, stock details + candlestick chart, custom watchlists, and market heatmap.
-5. **Phase 6 — Smart Price Alerts, Notifications, Trading Journal & Financial Calculators**: `node-cron` alert evaluator (duplicate-safe), notification center, trade-linked journal + win rate, and 5 interactive calculators.
-6. **Phase 7 — Tradix AI Assistant**: Backend AI proxy (Gemini/OpenAI + deterministic demo fallback), consent gate for portfolio context, rate limiting, and disclaimers.
-7. **Phase 8 — Testing, Security Audit & Final Documentation**: Jest + Supertest suite covering all required scenarios, seed script, API documentation, and full `README.md`.
+1. **Commit Milestones 3 & 4** *(pending user approval)*.
+2. **Phase 4B — Advanced Portfolio Analytics**: Sector/stock allocation, best & worst performers, concentration analysis, diversification insights, historical portfolio snapshots, and Recharts visualizations.
+4. **Phase 5 — Stock Screener, Stock Details + Candlestick Charts, Custom Watchlists & Market Heatmap**.
+5. **Phase 6 — Smart Price Alerts, Notifications, Trading Journal & Financial Calculators**.
+6. **Phase 7 — Tradix AI Assistant**.
+7. **Phase 8 — Automated Jest/Supertest Suite, Security Audit & Final `README.md`**.

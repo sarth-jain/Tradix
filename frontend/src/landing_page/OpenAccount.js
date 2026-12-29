@@ -1,16 +1,26 @@
-import React from 'react';
+import React from "react";
+import { Link } from "react-router-dom";
 
 function OpenAccount() {
-    return ( 
-        <div className='container p-5 mb-5'>
-            <div className='row text-center'>
-                <h1 className='mt-5'>Open a Tradix Account</h1>
-                <p>Modern platforms and apps, ₹0 investments, and flat ₹20 intraday and F&O trades.</p>
-                <button className='p-2 btn btn-primary fs-5 mb-5' style={{width:"20%", margin: "0 auto"}}>Signup for Free</button>
-
-            </div>
+  return (
+    <section className="container py-5">
+      <div className="tradix-card p-5 text-center">
+        <h2 className="fw-bold mb-3">Ready to build trading discipline?</h2>
+        <p className="mx-auto mb-4" style={{ maxWidth: "560px", color: "var(--text-muted)" }}>
+          Open a free Tradix account, receive ₹1,00,000 in virtual capital, and practice market and
+          limit orders with full portfolio analytics.
+        </p>
+        <div className="d-flex justify-content-center gap-3 flex-wrap">
+          <Link to="/signup" className="tradix-btn-primary">
+            Create Free Account
+          </Link>
+          <Link to="/signup?mode=login" className="tradix-btn-outline">
+            Sign In
+          </Link>
         </div>
-     );
+      </div>
+    </section>
+  );
 }
 
 export default OpenAccount;
