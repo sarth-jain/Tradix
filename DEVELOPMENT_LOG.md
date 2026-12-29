@@ -18,19 +18,12 @@
   - [x] Guarantee one-time ₹1,00,000 (`10000000` paise) virtual wallet initialization via atomic `$setOnInsert`
   - [x] Scope `Holdings`, `Orders`, and `Positions` schemas/endpoints to `req.user.id`
   - [x] Wire `apiClient` Bearer interceptor, `AuthContext`, `AuthGate`, `Menu` logout, `Summary`, and `Funds` wallet ledger in `dashboard`, plus JWT handoff in `frontend/Signup.js`
-- [x] **Phase 3: UI/UX Redesign, Tradix Landing Page & Dark/Light Mode** *(Ready for commit)*
-  - [x] Backend `UserPreferencesModel` + `GET /api/preferences` & `PUT /api/preferences` for persistent theme, default order type, and AI consent
-  - [x] Tradix CSS design tokens (`#0B1120`, `#111827`, `#10B981`, `#3B82F6`, `#F8FAFC`, `#EF4444`, `#94A3B8`) + Inter/Manrope fonts
-  - [x] Original Tradix Landing Page (Hero with interactive preview, Features grid, Paper Trading steps, Portfolio Analytics & AI overview, FAQ accordion, Footer, zero fabricated claims/warnings)
-  - [x] Responsive Dashboard shell with collapsible Sidebar, TopBar (NIFTY 50/SENSEX, theme toggle, wallet badge, profile menu), Skeleton loaders, Toast notifications, Overview KPIs, Markets view, Paper Trading view, and Profile & Settings view
-- [x] **Phase 4A: Deterministic Market Data Service & Atomic Paper Trading Engine** *(Ready for commit)*
-  - [x] Deterministic Indian equity & index market data service (20 NSE stocks, sectors, volume, market cap, P/E, OHLCV history, 15s cache, explicit demo labeling)
-  - [x] Atomic BUY/SELL Market & Limit order execution engine with weighted-average cost tracking
-  - [x] Reserve & release funds (`reservedPaise`) and shares (`reservedQty`) for pending limit orders + cancellation
-  - [x] Idempotency key deduplication and concurrent order safety (`$expr` atomic conditional updates)
-  - [x] Portfolio reset (`POST /api/wallet/reset`) with explicit confirmation
-  - [x] Dashboard Watchlist search, TopBar indices, BUY/SELL/LIMIT order modal, Orders cancel UI, and Funds reset UI
-- [ ] **Phase 4B: Advanced Portfolio Analytics** (sector/stock allocation, concentration, diversification, Recharts)
+- [x] **Phase 3: UI/UX Redesign, Tradix Landing Page & Dark/Light Mode** *(Committed & pushed: `425ed0f`)*
+- [x] **Phase 4A: Deterministic Market Data Service & Atomic Paper Trading Engine** *(Committed & pushed: `425ed0f`)*
+- [x] **Phase 4B: Advanced Portfolio Analytics** *(Ready for commit)*
+  - [x] `PortfolioSnapshotModel` recording account valuation snapshots after executed trades and portfolio resets
+  - [x] `analyticsService.js` + `GET /api/portfolio/analytics` computing total value, invested capital, realized/unrealized P&L, daily/overall returns, sector & stock allocation, best/worst performers, HHI concentration risk, diversification insights, and NIFTY 50 demo benchmark comparison
+  - [x] Canvas-based `chart.js` / `react-chartjs-2` performance, sector doughnut, stock allocation bar, and benchmark comparison charts in Overview (`Summary.js`) and Portfolio (`Holdings.js`)
 - [ ] **Phase 5: Market Data Service, Stock Screener, Watchlists & Heatmap**
 - [ ] **Phase 6: Price Alerts, Notifications, Trading Journal & Financial Calculators**
 - [ ] **Phase 7: Tradix AI Assistant**
@@ -114,7 +107,7 @@
 
 ---
 
-### Milestone 3 (Phase 4A) — Deterministic Market Data Service & Atomic Paper Trading Engine
+### Milestone 3 (Phase 4A) — Deterministic Market Data Service & Atomic Paper Trading Engine (`425ed0f`)
 
 1. **What was implemented**:
    - **Market Data Service (`marketDataService.js`)**: Reusable service providing 20 major Indian NSE stocks (`RELIANCE`, `TCS`, `HDFCBANK`, `INFY`, `ICICIBANK`, etc.), 4 indices (`NIFTY 50`, `SENSEX`, `BANKNIFTY`, `NIFTYIT`), search/sector filtering, sorting, pagination, deterministic 7–180 day OHLCV candle history, 15s TTL caching, and explicit `isDemoData: true` / `"Tradix Demo Market Feed"` labels.
@@ -158,7 +151,7 @@
 
 ---
 
-### Milestone 4 (Phase 3) — UI/UX Redesign, Dark/Light Mode & Persistent Preferences
+### Milestone 4 (Phase 3) — UI/UX Redesign, Dark/Light Mode & Persistent Preferences (`425ed0f`)
 
 1. **What was implemented**:
    - **Backend User Preferences (`UserPreferencesSchema.js`, `UserPreferencesModel.js`, `preferencesController.js`, `preferencesRoutes.js`)**: Protected `GET /api/preferences` and `PUT /api/preferences` endpoints persisting `theme` (`"dark" | "light"`), `defaultOrderType` (`"MARKET" | "LIMIT"`), and `aiPortfolioConsent` (`Boolean`) per user.
@@ -196,10 +189,48 @@
 
 ---
 
+### Milestone 5 (Phase 4B) — Advanced Portfolio Analytics & Historical Snapshots
+
+1. **What was implemented**:
+   - **Portfolio Snapshot Persistence (`PortfolioSnapshotSchema.js`, `PortfolioSnapshotModel.js`)**: Stores account valuation snapshots (`totalAccountValuePaise`, `holdingsValuePaise`, `investedPaise`, `cashBalancePaise`, `unrealizedPnlPaise`, `realizedPnlPaise`, `recordedAt`) automatically after every executed BUY, SELL, or portfolio reset.
+   - **Portfolio Analytics Service (`analyticsService.js`) & `GET /api/portfolio/analytics`**: Computes total account value, invested capital, realized & unrealized P&L, daily P&L, overall return %, stock-wise & sector-wise allocation weights, best & worst performers, Herfindahl-Hirschman Index (HHI) concentration risk, rule-based diversification insights, chronological performance series, and NIFTY 50 demo benchmark comparison (`marketDataService.getBenchmarkHistory`).
+   - **Interactive Financial Charts (`PortfolioCharts.js`)**: Uses Canvas-based `chart.js` (`^4.4.2`) + `react-chartjs-2` (`^5.2.0`)—already in the stack—for Portfolio Performance Line/Area chart, Sector Allocation Doughnut, Stock Allocation Bar chart, and Benchmark Comparison chart inside [Summary.js](file:///d:/Tradix/dashboard/src/components/Summary.js) and [Holdings.js](file:///d:/Tradix/dashboard/src/components/Holdings.js).
+2. **Why it is required**:
+   - Replaces static or isolated metrics with holistic portfolio intelligence derived directly from stored orders, holdings, wallet balances, and market quotes.
+3. **How it works internally**:
+   - `computeValuation(wallet, holdings)` evaluates every holding in integer paise (`avgPaise`, `currentPricePaise`, `prevClosePaise`) to calculate exact invested cost, market value, unrealized P&L, and day P&L without floating-point drift.
+   - Sector aggregation groups holdings via `Map` and computes sector weights (`currentValuePaise / holdingsValuePaise * 100`) and sector P&L.
+   - Concentration risk computes `HHI = sum(weightPercent^2)` (`0` to `10,000`) and Top-1 / Top-3 equity weights to classify risk as `"None"`, `"Low"`, `"Moderate"`, or `"High"`.
+   - Diversification insights evaluate factual thresholds (single stock > 35%, top sector > 50%, single-sector exposure, or > 75% uninvested cash).
+4. **Files created/modified**:
+   - Created: `backend/schemas/PortfolioSnapshotSchema.js`, `backend/model/PortfolioSnapshotModel.js`, `backend/services/analyticsService.js`, `dashboard/src/components/PortfolioCharts.js`
+   - Modified: `backend/services/marketDataService.js`, `backend/services/tradingEngine.js`, `backend/controllers/portfolioController.js`, `backend/routes/portfolioRoutes.js`, `dashboard/src/components/Summary.js`, `dashboard/src/components/Holdings.js`, `DEVELOPMENT_LOG.md`
+5. **Frontend ↔ Backend communication**:
+   - `Summary.js` and `Holdings.js` call `GET /api/portfolio/analytics` whenever `portfolioVersion` increments (after any trade, cancel, or reset), keeping KPIs, charts, and insights in sync.
+6. **MongoDB storage/retrieval**:
+   - `PortfolioSnapshotSchema` uses compound index `{ userId: 1, recordedAt: 1 }` for fast chronological history retrieval (limited to 90 recent points).
+7. **Key technical decisions**:
+   - Chose the already-installed Canvas-based `chart.js` + `react-chartjs-2` stack rather than adding another heavy charting library, keeping rendering fast and avoiding unnecessary dependency bloat.
+   - Computed HHI concentration and diversification insights server-side so analytics rules are consistent and testable.
+8. **Edge cases handled**:
+   - Empty portfolio (`0` holdings) returns `bestPerformer: null`, `worstPerformer: null`, `riskLevel: "None"`, `"100% Cash Position"` insight, and automatically seeds an initial ₹1,00,000 baseline snapshot if none exists.
+   - Zero `prevHoldingsValue` or `investedPaise` safely guards against division by zero (`0%`).
+9. **Security considerations**:
+   - `GET /api/portfolio/analytics` is protected by `requireAuth` and scopes all queries strictly to `req.user.id`.
+10. **Verification status**:
+    - Backend unit & guard check passed (`ANALYTICS_UNIT_CHECKS_PASSED`, `exit code 0`): verified `getBenchmarkHistory(14)`, `401` on `/api/portfolio/analytics`, and exact arithmetic (`totalInvested: 10600`, `holdingsCurrentValue: 11054.4`, `unrealizedPnl: 454.4`, `realizedPnl: 500`, `totalPnl: 954.4`, `bestPerformer: INFY`, `worstPerformer: HDFCBANK`, HHI, and insights) using mocked Mongoose models.
+    - `dashboard` production build (`npm run build`) **compiled successfully with zero warnings** (`exit code 0`).
+11. **Interview Q&A**:
+    - *Q: What is the Herfindahl-Hirschman Index (HHI) and how did you use it for portfolio concentration?* → HHI is the sum of squared percentage weights ($\sum w_i^2$, ranging up to `10,000` for a single stock). Higher values indicate heavy concentration in a few stocks, which we pair with Top-1 weight to classify concentration risk.
+    - *Q: Why persist `PortfolioSnapshot` documents instead of replaying every historical order on every dashboard load?* → Replaying all historical orders and historical price ticks on every read grows $O(N)$ over time; pre-computed snapshots let us query chronological performance in $O(1)$ per point via an indexed `{ userId, recordedAt }` query.
+    - *Q: How do you separate realized vs unrealized P&L accurately?* → Realized P&L is locked in `wallet.realizedPnlPaise` at the exact moment shares are sold (`(sellPrice - avgCost) * sellQty`), whereas unrealized P&L is computed dynamically from open holdings (`(currentMarketPrice - avgCost) * openQty`).
+
+---
+
 ## 3. Remaining Roadmap
 
-1. **Commit Milestones 3 & 4** *(pending user approval)*.
-2. **Phase 4B — Advanced Portfolio Analytics**: Sector/stock allocation, best & worst performers, concentration analysis, diversification insights, historical portfolio snapshots, and Recharts visualizations.
+1. **Commit Milestone 5 (Phase 4B)** *(pending user approval)*.
+2. **Phase 5 — Stock Screener, Stock Details + Candlestick Charts, Custom Watchlists & Market Heatmap**.
 4. **Phase 5 — Stock Screener, Stock Details + Candlestick Charts, Custom Watchlists & Market Heatmap**.
 5. **Phase 6 — Smart Price Alerts, Notifications, Trading Journal & Financial Calculators**.
 6. **Phase 7 — Tradix AI Assistant**.

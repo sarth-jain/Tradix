@@ -495,10 +495,45 @@ function getStockHistory(symbol, days = 30) {
   };
 }
 
+function getBenchmarkHistory(days = 30) {
+  const nifty = DEMO_INDICES.find((i) => i.symbol === "NIFTY 50");
+  const count = Math.min(180, Math.max(7, parseInt(days, 10) || 30));
+  const series = [];
+  let runningClose = nifty.price * 0.965;
+  const today = new Date();
+
+  for (let i = count - 1; i >= 0; i--) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - i);
+    const wave = Math.sin(i * 0.38) * 0.006 + Math.cos(i * 0.21) * 0.003;
+    const close = i === 0 ? nifty.price : Number((runningClose * (1 + wave)).toFixed(2));
+    series.push({
+      date: date.toISOString().slice(0, 10),
+      close,
+    });
+    runningClose = close;
+  }
+
+  const base = series[0]?.close || nifty.price;
+  const enriched = series.map((pt) => ({
+    ...pt,
+    returnPercent: Number((((pt.close - base) / base) * 100).toFixed(2)),
+  }));
+
+  return {
+    symbol: nifty.symbol,
+    series: enriched,
+    totalReturnPercent: enriched[enriched.length - 1]?.returnPercent || 0,
+    isDemoData: true,
+    dataSource: "Tradix Demo Market Feed",
+  };
+}
+
 module.exports = {
   getMarketIndices,
   getAllStocksSnapshot,
   getStockQuote,
   queryStocks,
   getStockHistory,
+  getBenchmarkHistory,
 };

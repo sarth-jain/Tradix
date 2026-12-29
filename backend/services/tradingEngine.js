@@ -4,8 +4,10 @@ const { OrdersModel } = require("../model/OrdersModel");
 const { PositionsModel } = require("../model/PositionsModel");
 const { WalletModel } = require("../model/WalletModel");
 const { TransactionModel } = require("../model/TransactionModel");
+const { PortfolioSnapshotModel } = require("../model/PortfolioSnapshotModel");
 const marketDataService = require("./marketDataService");
 const { ensureWalletInitialized, formatWallet } = require("./walletService");
+const { recordPortfolioSnapshot } = require("./analyticsService");
 const { toPaise, toRupees } = require("../utils/money");
 
 class TradingError extends Error {
@@ -219,6 +221,8 @@ async function executeImmediateBuy({ userId, quote, qty, orderType, idempotencyK
       description: `Bought ${qty} ${quote.symbol} @ ₹${execPrice.toFixed(2)}`,
     });
 
+    await recordPortfolioSnapshot(userId);
+
     return {
       order,
       wallet: formatWallet(debitedWallet),
@@ -386,6 +390,8 @@ async function executeImmediateSell({ userId, quote, qty, orderType, idempotency
       description: `Sold ${qty} ${quote.symbol} @ ₹${execPrice.toFixed(2)}`,
     });
 
+    await recordPortfolioSnapshot(userId);
+
     return {
       order,
       wallet: formatWallet(creditedWallet),
@@ -516,6 +522,7 @@ async function resetPortfolio(userId, confirm) {
     HoldingsModel.deleteMany({ userId }),
     PositionsModel.deleteMany({ userId }),
     OrdersModel.deleteMany({ userId }),
+    PortfolioSnapshotModel.deleteMany({ userId }),
   ]);
 
   const resetWallet = await WalletModel.findOneAndUpdate(
@@ -538,6 +545,8 @@ async function resetPortfolio(userId, confirm) {
     balanceAfterPaise: INITIAL_VIRTUAL_BALANCE_PAISE,
     description: "Virtual portfolio reset to ₹1,00,000.00",
   });
+
+  await recordPortfolioSnapshot(userId);
 
   return {
     wallet: formatWallet(resetWallet),

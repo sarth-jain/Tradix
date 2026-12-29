@@ -5,12 +5,14 @@ const {
   getOrders,
   createOrder,
   cancelOrder,
+  getAnalytics,
 } = require("../controllers/portfolioController");
 const { requireAuth } = require("../middleware/auth");
 
 const router = express.Router();
 
 router.get("/api/holdings", requireAuth, getHoldings);
+router.get("/api/portfolio/analytics", requireAuth, getAnalytics);
 router.get("/api/positions", requireAuth, getPositions);
 router.get("/api/orders", requireAuth, getOrders);
 router.post("/api/orders", requireAuth, createOrder);

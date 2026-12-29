@@ -3,6 +3,7 @@ const { PositionsModel } = require("../model/PositionsModel");
 const { OrdersModel } = require("../model/OrdersModel");
 const marketDataService = require("../services/marketDataService");
 const tradingEngine = require("../services/tradingEngine");
+const analyticsService = require("../services/analyticsService");
 const { toPaise, toRupees } = require("../utils/money");
 
 async function getHoldings(req, res, next) {
@@ -106,10 +107,20 @@ async function cancelOrder(req, res, next) {
   }
 }
 
+async function getAnalytics(req, res, next) {
+  try {
+    const analytics = await analyticsService.getPortfolioAnalytics(req.user.id);
+    return res.status(200).json(analytics);
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   getHoldings,
   getPositions,
   getOrders,
   createOrder,
   cancelOrder,
+  getAnalytics,
 };
