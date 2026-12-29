@@ -20,11 +20,12 @@
   - [x] Wire `apiClient` Bearer interceptor, `AuthContext`, `AuthGate`, `Menu` logout, `Summary`, and `Funds` wallet ledger in `dashboard`, plus JWT handoff in `frontend/Signup.js`
 - [x] **Phase 3: UI/UX Redesign, Tradix Landing Page & Dark/Light Mode** *(Committed & pushed: `425ed0f`)*
 - [x] **Phase 4A: Deterministic Market Data Service & Atomic Paper Trading Engine** *(Committed & pushed: `425ed0f`)*
-- [x] **Phase 4B: Advanced Portfolio Analytics** *(Ready for commit)*
-  - [x] `PortfolioSnapshotModel` recording account valuation snapshots after executed trades and portfolio resets
-  - [x] `analyticsService.js` + `GET /api/portfolio/analytics` computing total value, invested capital, realized/unrealized P&L, daily/overall returns, sector & stock allocation, best/worst performers, HHI concentration risk, diversification insights, and NIFTY 50 demo benchmark comparison
-  - [x] Canvas-based `chart.js` / `react-chartjs-2` performance, sector doughnut, stock allocation bar, and benchmark comparison charts in Overview (`Summary.js`) and Portfolio (`Holdings.js`)
-- [ ] **Phase 5: Market Data Service, Stock Screener, Watchlists & Heatmap**
+- [x] **Phase 4B: Advanced Portfolio Analytics** *(Committed & pushed: `229996e`)*
+- [x] **Phase 5: Market Explorer, Stock Screener, Candlestick Charts, Custom Watchlists & Heatmap** *(Ready for commit)*
+  - [x] `WatchlistModel` + CRUD endpoints (`/api/watchlists`, rename, delete, add/remove stocks with `$addToSet`/`$pull`, auto-seeded default watchlist)
+  - [x] Screener backend filters (`trend`, `minPe`, `maxPe`, `minPrice`, `maxPrice`, sorting, pagination) and `GET /api/market/heatmap`
+  - [x] `CandlestickChart.js` + `StockDetailView.js` (`/stocks/:symbol`) with OHLC timeframes (`7D`, `14D`, `30D`, `90D`), Buy/Sell, and Add-to-Watchlist
+  - [x] `ScreenerView.js`, `WatchlistsView.js`, and accessible `HeatmapView.js` (sector-grouped, Market Cap sized, color + arrow indicators)
 - [ ] **Phase 6: Price Alerts, Notifications, Trading Journal & Financial Calculators**
 - [ ] **Phase 7: Tradix AI Assistant**
 - [ ] **Phase 8: Automated Testing Suite, Security Audit & Final Documentation (`README.md`)**
@@ -189,7 +190,7 @@
 
 ---
 
-### Milestone 5 (Phase 4B) — Advanced Portfolio Analytics & Historical Snapshots
+### Milestone 5 (Phase 4B) — Advanced Portfolio Analytics & Historical Snapshots (`229996e`)
 
 1. **What was implemented**:
    - **Portfolio Snapshot Persistence (`PortfolioSnapshotSchema.js`, `PortfolioSnapshotModel.js`)**: Stores account valuation snapshots (`totalAccountValuePaise`, `holdingsValuePaise`, `investedPaise`, `cashBalancePaise`, `unrealizedPnlPaise`, `realizedPnlPaise`, `recordedAt`) automatically after every executed BUY, SELL, or portfolio reset.
@@ -227,10 +228,47 @@
 
 ---
 
+### Milestone 6 (Phase 5) — Stock Screener, Stock Details + Candlestick Charts, Custom Watchlists & Heatmap
+
+1. **What was implemented**:
+   - **Custom Watchlists (`WatchlistSchema.js`, `WatchlistModel.js`, `watchlistController.js`, `watchlistRoutes.js`)**: Full CRUD endpoints (`/api/watchlists`, create, rename, delete, add/remove stocks) with automatic `"My Watchlist"` initialization and enriched demo stock quotes.
+   - **Extended Market Screener & Heatmap API (`marketDataService.js`, `marketController.js`, `marketRoutes.js`)**: Added `trend` (`gainers`/`losers`), `minPe`/`maxPe`, `minPrice`/`maxPrice` filters to `queryStocks()` and added `GET /api/market/heatmap` grouping stocks by sector with market capitalization totals.
+   - **Stock Details + OHLC Candlestick Chart (`CandlestickChart.js`, `StockDetailView.js`)**: Dedicated `/stocks/:symbol` view showing OHLC floating-bar candlesticks (`7D`, `14D`, `30D`, `90D`), day/52W ranges, P/E, market cap, volume, Buy/Sell shortcuts, and Add-to-Watchlist selector.
+   - **Screener, Watchlists & Heatmap UI (`ScreenerView.js`, `WatchlistsView.js`, `HeatmapView.js`)**: Searchable/filterable/sortable/paginated screener, multi-watchlist management with search & sort, and responsive market-cap-proportional heatmap with accessible labels and tooltips.
+2. **Why it is required**:
+   - Connects stock discovery directly to paper trading: users can screen equities, inspect historical candles, organize custom watchlists, spot sector trends on a heatmap, and trade in one click.
+3. **How it works internally**:
+   - **Candlestick Rendering**: `CandlestickChart.js` overlays two Chart.js floating-bar datasets with `grouped: false` at the same x-axis slot—a 2px `[low, high]` wick and a wider `[min(open,close), max(open,close)]` candle body (with a `0.05` floor for doji candles).
+   - **Watchlists**: `$addToSet` prevents duplicate stock symbols inside a watchlist, and a compound unique index `{ userId: 1, name: 1 }` prevents duplicate watchlist names per user.
+   - **Heatmap Sizing**: Tile flex-grow weights scale via `Math.max(1, Math.round(Math.sqrt(marketCapCr / 40000)))` so mega-caps render proportionally larger while keeping smaller stocks readable and clickable.
+4. **Files created/modified**:
+   - Created: `backend/schemas/WatchlistSchema.js`, `backend/model/WatchlistModel.js`, `backend/controllers/watchlistController.js`, `backend/routes/watchlistRoutes.js`, `dashboard/src/components/CandlestickChart.js`, `dashboard/src/components/StockDetailView.js`, `dashboard/src/components/ScreenerView.js`, `dashboard/src/components/WatchlistsView.js`, `dashboard/src/components/HeatmapView.js`
+   - Modified: `backend/index.js`, `backend/services/marketDataService.js`, `backend/controllers/marketController.js`, `backend/routes/marketRoutes.js`, `dashboard/src/components/Dashboard.js`, `dashboard/src/components/MarketsView.js`, `dashboard/src/components/Summary.js`, `dashboard/src/components/Holdings.js`, `DEVELOPMENT_LOG.md`
+5. **Frontend ↔ Backend communication**:
+   - `ScreenerView.js` passes filter/sort/page params to `GET /api/market/stocks`; `WatchlistsView.js` sends authenticated `POST`/`PUT`/`DELETE` calls via `apiClient` and displays toast feedback.
+6. **MongoDB storage/retrieval**:
+   - `WatchlistSchema` indexes `userId` and enforces `{ userId, name }` uniqueness; every update filters by `{ _id: req.params.id, userId: req.user.id }`.
+7. **Key technical decisions**:
+   - Built OHLC candlesticks using Chart.js v4 floating bars (`grouped: false`) to maintain zero new dependency overhead and consistent Canvas rendering across dark/light themes.
+   - Paired green/red heatmap colors with explicit `▲`/`▼` directional markers and `aria-label` descriptions for accessibility.
+8. **Edge cases handled**:
+   - Unknown symbol on `/stocks/:symbol` renders a clean 404 recovery card; invalid watchlist names/duplicate names (`400`/`409`) and unknown stock symbols (`400`) are rejected cleanly; doji candles remain visible.
+9. **Security considerations**:
+   - All `/api/watchlists*` endpoints require `requireAuth` and filter strictly by `req.user.id` so users cannot modify another user's watchlists.
+10. **Verification status**:
+    - Backend verification script passed (`PHASE5_BACKEND_CHECKS_PASSED`, `exit code 0`): verified `queryStocks` trend/P/E/sort/pagination filters, `getMarketHeatmap`, `GET /api/market/heatmap`, `401` guards on `/api/watchlists`, and `400` validation on empty watchlist name & invalid stock symbol.
+    - `dashboard` production build (`npm run build`) **compiled successfully with zero warnings** (`exit code 0`).
+11. **Interview Q&A**:
+    - *Q: How do you render OHLC candlestick charts without adding a separate charting engine?* → Chart.js floating bars accept `[min, max]` tuples per point. By layering a thin `[low, high]` wick dataset over a wider `[open, close]` body dataset with `grouped: false`, both align on the exact x-coordinate.
+    - *Q: How do you prevent duplicate symbols inside a user's watchlist?* → Using MongoDB's `$addToSet` operator atomically ensures a symbol is only appended if not already present in the `symbols` array.
+    - *Q: How do you make a financial heatmap accessible to color-blind users?* → Never rely on color alone: pair green/red backgrounds with directional symbols (`▲` / `▼`), signed percentage strings (`+1.44%`), and descriptive `aria-label` attributes.
+
+---
+
 ## 3. Remaining Roadmap
 
-1. **Commit Milestone 5 (Phase 4B)** *(pending user approval)*.
-2. **Phase 5 — Stock Screener, Stock Details + Candlestick Charts, Custom Watchlists & Market Heatmap**.
+1. **Commit Milestone 6 (Phase 5)** *(pending user approval)*.
+2. **Phase 6 — Smart Price Alerts, Notifications, Trading Journal & Financial Calculators**.
 4. **Phase 5 — Stock Screener, Stock Details + Candlestick Charts, Custom Watchlists & Market Heatmap**.
 5. **Phase 6 — Smart Price Alerts, Notifications, Trading Journal & Financial Calculators**.
 6. **Phase 7 — Tradix AI Assistant**.

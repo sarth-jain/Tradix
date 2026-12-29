@@ -400,7 +400,19 @@ function getMarketIndices() {
   };
 }
 
-function queryStocks({ search = "", sector = "", sortBy = "marketCapCr", sortOrder = "desc", page = 1, limit = 20 } = {}) {
+function queryStocks({
+  search = "",
+  sector = "",
+  trend = "all",
+  minPe,
+  maxPe,
+  minPrice,
+  maxPrice,
+  sortBy = "marketCapCr",
+  sortOrder = "desc",
+  page = 1,
+  limit = 20,
+} = {}) {
   let results = [...getAllStocksSnapshot()];
 
   if (search) {
@@ -413,6 +425,25 @@ function queryStocks({ search = "", sector = "", sortBy = "marketCapCr", sortOrd
   if (sector && sector.toLowerCase() !== "all") {
     const sec = String(sector).trim().toLowerCase();
     results = results.filter((s) => s.sector.toLowerCase() === sec);
+  }
+
+  if (trend === "gainers") {
+    results = results.filter((s) => s.changePercent > 0);
+  } else if (trend === "losers") {
+    results = results.filter((s) => s.changePercent < 0);
+  }
+
+  if (minPe !== undefined && minPe !== "" && Number.isFinite(Number(minPe))) {
+    results = results.filter((s) => s.peRatio >= Number(minPe));
+  }
+  if (maxPe !== undefined && maxPe !== "" && Number.isFinite(Number(maxPe))) {
+    results = results.filter((s) => s.peRatio <= Number(maxPe));
+  }
+  if (minPrice !== undefined && minPrice !== "" && Number.isFinite(Number(minPrice))) {
+    results = results.filter((s) => s.price >= Number(minPrice));
+  }
+  if (maxPrice !== undefined && maxPrice !== "" && Number.isFinite(Number(maxPrice))) {
+    results = results.filter((s) => s.price <= Number(maxPrice));
   }
 
   const allowedSortFields = new Set(["symbol", "price", "changePercent", "volume", "marketCapCr", "peRatio"]);
@@ -529,6 +560,52 @@ function getBenchmarkHistory(days = 30) {
   };
 }
 
+function getMarketHeatmap(sector = "all") {
+  let stocks = getAllStocksSnapshot();
+  if (sector && sector.toLowerCase() !== "all") {
+    const sec = String(sector).trim().toLowerCase();
+    stocks = stocks.filter((s) => s.sector.toLowerCase() === sec);
+  }
+
+  const sectorGroupsMap = new Map();
+  for (const s of stocks) {
+    const list = sectorGroupsMap.get(s.sector) || [];
+    list.push({
+      symbol: s.symbol,
+      name: s.name,
+      sector: s.sector,
+      price: s.price,
+      change: s.change,
+      changePercent: s.changePercent,
+      isDown: s.isDown,
+      marketCapCr: s.marketCapCr,
+      volume: s.volume,
+    });
+    sectorGroupsMap.set(s.sector, list);
+  }
+
+  const groups = Array.from(sectorGroupsMap.entries())
+    .map(([secName, items]) => {
+      const sorted = items.sort((a, b) => b.marketCapCr - a.marketCapCr);
+      const totalMarketCapCr = sorted.reduce((sum, item) => sum + item.marketCapCr, 0);
+      return {
+        sector: secName,
+        totalMarketCapCr,
+        stocks: sorted,
+      };
+    })
+    .sort((a, b) => b.totalMarketCapCr - a.totalMarketCapCr);
+
+  return {
+    groups,
+    sectors: [...new Set(DEMO_STOCKS.map((s) => s.sector))].sort(),
+    sizeMetric: "Market Capitalization (₹ Cr)",
+    isDemoData: true,
+    dataSource: "Tradix Demo Market Feed",
+    lastUpdated: new Date().toISOString(),
+  };
+}
+
 module.exports = {
   getMarketIndices,
   getAllStocksSnapshot,
@@ -536,4 +613,5 @@ module.exports = {
   queryStocks,
   getStockHistory,
   getBenchmarkHistory,
+  getMarketHeatmap,
 };

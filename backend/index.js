@@ -12,6 +12,7 @@ const walletRoutes = require("./routes/walletRoutes");
 const portfolioRoutes = require("./routes/portfolioRoutes");
 const marketRoutes = require("./routes/marketRoutes");
 const preferencesRoutes = require("./routes/preferencesRoutes");
+const watchlistRoutes = require("./routes/watchlistRoutes");
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use(walletRoutes);
 app.use(portfolioRoutes);
 app.use(marketRoutes);
 app.use(preferencesRoutes);
+app.use(watchlistRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found." });

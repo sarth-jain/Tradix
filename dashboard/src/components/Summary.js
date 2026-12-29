@@ -230,7 +230,9 @@ const Summary = () => {
                 {topStocks.map((stock) => (
                   <tr key={stock.symbol}>
                     <td>
-                      <strong>{stock.symbol}</strong>
+                      <Link to={`/stocks/${stock.symbol}`} style={{ fontWeight: 700, textDecoration: "none" }}>
+                        {stock.symbol}
+                      </Link>
                       <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>
                         {stock.sector}
                       </div>

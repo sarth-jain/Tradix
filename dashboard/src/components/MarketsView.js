@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useContext } from "react";
+import { Link } from "react-router-dom";
 import apiClient from "../api/client";
 import GeneralContext from "./GeneralContext";
 
@@ -87,7 +88,11 @@ const MarketsView = () => {
               <tbody>
                 {stocks.map((s) => (
                   <tr key={s.symbol}>
-                    <td><strong>{s.symbol}</strong></td>
+                    <td>
+                      <Link to={`/stocks/${s.symbol}`} style={{ fontWeight: 700, textDecoration: "none" }}>
+                        {s.symbol}
+                      </Link>
+                    </td>
                     <td>{s.name}</td>
                     <td style={{ color: "var(--text-muted)" }}>{s.sector}</td>
                     <td>₹{s.price.toFixed(2)}</td>

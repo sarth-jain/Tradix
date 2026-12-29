@@ -3,16 +3,20 @@ import { Route, Routes } from "react-router-dom";
 
 import Apps from "./Apps";
 import Funds from "./Funds";
+import HeatmapView from "./HeatmapView";
 import Holdings from "./Holdings";
 import MarketsView from "./MarketsView";
 import Orders from "./Orders";
 import PaperTradingView from "./PaperTradingView";
 import Positions from "./Positions";
+import ScreenerView from "./ScreenerView";
 import SettingsView from "./SettingsView";
 import Sidebar from "./Sidebar";
+import StockDetailView from "./StockDetailView";
 import Summary from "./Summary";
 import TopBar from "./TopBar";
 import UpcomingModuleCard from "./UpcomingModuleCard";
+import WatchlistsView from "./WatchlistsView";
 import { GeneralContextProvider } from "./GeneralContext";
 
 const Dashboard = () => {
@@ -30,6 +34,7 @@ const Dashboard = () => {
             <Routes>
               <Route exact path="/" element={<Summary />} />
               <Route path="/markets" element={<MarketsView />} />
+              <Route path="/stocks/:symbol" element={<StockDetailView />} />
               <Route path="/trade" element={<PaperTradingView />} />
               <Route path="/orders" element={<Orders />} />
               <Route path="/holdings" element={<Holdings />} />
@@ -37,36 +42,9 @@ const Dashboard = () => {
               <Route path="/funds" element={<Funds />} />
               <Route path="/settings" element={<SettingsView />} />
               <Route path="/apps" element={<Apps />} />
-              <Route
-                path="/watchlists"
-                element={
-                  <UpcomingModuleCard
-                    title="Custom Watchlists"
-                    phase="Phase 5"
-                    description="Create, rename, and sort multiple custom stock watchlists persisted in MongoDB."
-                  />
-                }
-              />
-              <Route
-                path="/screener"
-                element={
-                  <UpcomingModuleCard
-                    title="Stock Screener"
-                    phase="Phase 5"
-                    description="Filter and sort NSE equities by sector, market cap, P/E ratio, and historical candlestick charts."
-                  />
-                }
-              />
-              <Route
-                path="/heatmap"
-                element={
-                  <UpcomingModuleCard
-                    title="Interactive Market Heatmap"
-                    phase="Phase 5"
-                    description="Sector-grouped market cap heatmap with gainers/losers blocks and interactive tooltips."
-                  />
-                }
-              />
+              <Route path="/watchlists" element={<WatchlistsView />} />
+              <Route path="/screener" element={<ScreenerView />} />
+              <Route path="/heatmap" element={<HeatmapView />} />
               <Route
                 path="/alerts"
                 element={

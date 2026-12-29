@@ -115,7 +115,11 @@ const Holdings = ({ compact = false }) => {
 
                   return (
                     <tr key={stock._id || stock.name}>
-                      <td><strong>{stock.name}</strong></td>
+                      <td>
+                        <Link to={`/stocks/${stock.name}`} style={{ fontWeight: 700, textDecoration: "none" }}>
+                          {stock.name}
+                        </Link>
+                      </td>
                       <td style={{ color: "var(--text-muted)" }}>{stock.sector || "General"}</td>
                       <td>
                         {stock.qty}

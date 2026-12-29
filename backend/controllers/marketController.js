@@ -5,10 +5,16 @@ function getIndices(req, res) {
 }
 
 function getStocks(req, res) {
-  const { search, sector, sortBy, sortOrder, page, limit } = req.query;
+  const { search, sector, trend, minPe, maxPe, minPrice, maxPrice, sortBy, sortOrder, page, limit } =
+    req.query;
   const result = marketDataService.queryStocks({
     search,
     sector,
+    trend,
+    minPe,
+    maxPe,
+    minPrice,
+    maxPrice,
     sortBy,
     sortOrder,
     page,
@@ -34,9 +40,15 @@ function getStockHistory(req, res) {
   return res.status(200).json(history);
 }
 
+function getHeatmap(req, res) {
+  const sector = req.query.sector || "all";
+  return res.status(200).json(marketDataService.getMarketHeatmap(sector));
+}
+
 module.exports = {
   getIndices,
   getStocks,
   getStockDetails,
   getStockHistory,
+  getHeatmap,
 };
