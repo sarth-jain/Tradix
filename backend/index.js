@@ -7,6 +7,7 @@ const passport = require("passport");
 
 const { PORT, MONGO_URL, FRONTEND_URL, DASHBOARD_URL } = require("./config/env");
 const { UsersModel } = require("./model/UsersModel");
+const { sanitizeInput } = require("./middleware/sanitize");
 const authRoutes = require("./routes/authRoutes");
 const walletRoutes = require("./routes/walletRoutes");
 const portfolioRoutes = require("./routes/portfolioRoutes");
@@ -26,7 +27,8 @@ app.use(
     credentials: true,
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
+app.use(sanitizeInput);
 app.use(passport.initialize());
 passport.use(UsersModel.createStrategy());
 
