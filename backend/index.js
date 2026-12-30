@@ -13,6 +13,9 @@ const portfolioRoutes = require("./routes/portfolioRoutes");
 const marketRoutes = require("./routes/marketRoutes");
 const preferencesRoutes = require("./routes/preferencesRoutes");
 const watchlistRoutes = require("./routes/watchlistRoutes");
+const alertRoutes = require("./routes/alertRoutes");
+const journalRoutes = require("./routes/journalRoutes");
+const { startAlertEvaluatorJob } = require("./jobs/alertEvaluator");
 
 const app = express();
 
@@ -42,6 +45,8 @@ app.use(portfolioRoutes);
 app.use(marketRoutes);
 app.use(preferencesRoutes);
 app.use(watchlistRoutes);
+app.use(alertRoutes);
+app.use(journalRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found." });
@@ -64,6 +69,7 @@ async function startServer() {
     }
     app.listen(PORT, () => {
       console.log(`App started on port ${PORT}`);
+      startAlertEvaluatorJob();
     });
   } catch (err) {
     console.error("Failed to connect to MongoDB:", err.message);

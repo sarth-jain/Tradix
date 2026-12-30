@@ -1,10 +1,13 @@
 import React, { useState } from "react";
 import { Route, Routes } from "react-router-dom";
 
+import AlertsView from "./AlertsView";
 import Apps from "./Apps";
+import CalculatorsView from "./CalculatorsView";
 import Funds from "./Funds";
 import HeatmapView from "./HeatmapView";
 import Holdings from "./Holdings";
+import JournalView from "./JournalView";
 import MarketsView from "./MarketsView";
 import Orders from "./Orders";
 import PaperTradingView from "./PaperTradingView";
@@ -45,36 +48,9 @@ const Dashboard = () => {
               <Route path="/watchlists" element={<WatchlistsView />} />
               <Route path="/screener" element={<ScreenerView />} />
               <Route path="/heatmap" element={<HeatmapView />} />
-              <Route
-                path="/alerts"
-                element={
-                  <UpcomingModuleCard
-                    title="Smart Price Alerts"
-                    phase="Phase 6"
-                    description="Set above/below target price alerts evaluated by background jobs with duplicate-safe notifications."
-                  />
-                }
-              />
-              <Route
-                path="/journal"
-                element={
-                  <UpcomingModuleCard
-                    title="Personal Trading Journal"
-                    phase="Phase 6"
-                    description="Log entry/exit reasons, strategy tags, notes, and track win-rate metrics."
-                  />
-                }
-              />
-              <Route
-                path="/calculators"
-                element={
-                  <UpcomingModuleCard
-                    title="Financial Calculators"
-                    phase="Phase 6"
-                    description="Interactive SIP, CAGR, compound interest, brokerage, and P&L calculators with charts."
-                  />
-                }
-              />
+              <Route path="/alerts" element={<AlertsView />} />
+              <Route path="/journal" element={<JournalView />} />
+              <Route path="/calculators" element={<CalculatorsView />} />
               <Route
                 path="/ai"
                 element={
