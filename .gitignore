@@ -26,5 +26,8 @@ Thumbs.db
 dashboard/.cache/
 frontend/.cache/
 
+# Local personal development notes
+DEVELOPMENT_LOG.md
+
 # Package lock (optional - remove if you want to commit it)
 # package-lock.json
