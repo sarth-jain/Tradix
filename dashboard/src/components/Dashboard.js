@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Route, Routes } from "react-router-dom";
 
+import AiAssistantView from "./AiAssistantView";
 import AlertsView from "./AlertsView";
 import Apps from "./Apps";
 import CalculatorsView from "./CalculatorsView";
@@ -18,7 +19,6 @@ import Sidebar from "./Sidebar";
 import StockDetailView from "./StockDetailView";
 import Summary from "./Summary";
 import TopBar from "./TopBar";
-import UpcomingModuleCard from "./UpcomingModuleCard";
 import WatchlistsView from "./WatchlistsView";
 import { GeneralContextProvider } from "./GeneralContext";
 
@@ -51,16 +51,7 @@ const Dashboard = () => {
               <Route path="/alerts" element={<AlertsView />} />
               <Route path="/journal" element={<JournalView />} />
               <Route path="/calculators" element={<CalculatorsView />} />
-              <Route
-                path="/ai"
-                element={
-                  <UpcomingModuleCard
-                    title="Tradix AI Financial Assistant"
-                    phase="Phase 7"
-                    description="Consent-gated portfolio explanations and beginner-friendly market education assistant."
-                  />
-                }
-              />
+              <Route path="/ai" element={<AiAssistantView />} />
             </Routes>
           </main>
         </div>

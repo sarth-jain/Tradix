@@ -15,6 +15,7 @@ const preferencesRoutes = require("./routes/preferencesRoutes");
 const watchlistRoutes = require("./routes/watchlistRoutes");
 const alertRoutes = require("./routes/alertRoutes");
 const journalRoutes = require("./routes/journalRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 const { startAlertEvaluatorJob } = require("./jobs/alertEvaluator");
 
 const app = express();
@@ -47,6 +48,7 @@ app.use(preferencesRoutes);
 app.use(watchlistRoutes);
 app.use(alertRoutes);
 app.use(journalRoutes);
+app.use(aiRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found." });

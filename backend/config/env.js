@@ -26,4 +26,7 @@ module.exports = {
   FRONTEND_URL: process.env.FRONTEND_URL || "http://localhost:3000",
   DASHBOARD_URL: process.env.DASHBOARD_URL || "http://localhost:3001",
   INITIAL_VIRTUAL_BALANCE_PAISE: 10000000, // ₹1,00,000.00
+  AI_API_KEY: process.env.AI_API_KEY || "",
+  AI_PROVIDER: (process.env.AI_PROVIDER || "gemini").toLowerCase(),
+  AI_MODEL: process.env.AI_MODEL || "",
 };
