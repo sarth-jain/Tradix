@@ -4,6 +4,8 @@
  * Designed as a clean, cached service boundary so a real provider can be swapped in later.
  */
 
+const { AsyncLocalStorage } = require("node:async_hooks");
+const previewQuotes = new AsyncLocalStorage();
 const CACHE_TTL_MS = 15 * 1000;
 
 const DEMO_INDICES = [
@@ -364,6 +366,7 @@ function enrichStock(stock) {
 }
 
 function getAllStocksSnapshot() {
+  if (previewQuotes.getStore()) return previewQuotes.getStore();
   const now = Date.now();
   if (cache.stocks && cache.expiresAt > now) {
     return cache.stocks;
@@ -606,7 +609,23 @@ function getMarketHeatmap(sector = "all") {
   };
 }
 
+// Each step is derived from the base quotes, so prices stay bounded.
+// Only requests in the isolated demo context see these simulated changes.
+function previewStep(step) {
+  return DEMO_STOCKS.map((stock, i) => {
+    const move = Math.sin(step * 1.2 + i * 2.3) * 0.018 + Math.sin(step * 0.5 + i) * 0.009;
+    const price = step === 0 ? stock.price : Number((stock.price * (1 + move)).toFixed(2));
+    return enrichStock({
+      ...stock, price,
+      dayHigh: Math.max(stock.dayHigh, price),
+      dayLow: Math.min(stock.dayLow, price),
+    });
+  });
+}
+
 module.exports = {
+  previewStep,
+  withQuotes: (quotes, task) => previewQuotes.run(quotes, task),
   getMarketIndices,
   getAllStocksSnapshot,
   getStockQuote,

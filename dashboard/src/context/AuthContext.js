@@ -15,11 +15,13 @@ function extractTokenFromHash() {
 }
 
 export const AuthProvider = ({ children }) => {
+  const [offline, setOffline] = useState(false);
   const [user, setUser] = useState(null);
   const [wallet, setWallet] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const loadAccount = useCallback(async () => {
+    setOffline(false);
     const hashToken = extractTokenFromHash();
     if (hashToken) {
       localStorage.setItem("tradixToken", hashToken);
@@ -38,7 +40,11 @@ export const AuthProvider = ({ children }) => {
       setUser(res.data.user);
       setWallet(res.data.wallet);
       localStorage.setItem("tradixUser", JSON.stringify(res.data.user));
-    } catch {
+    } catch (err) {
+      if (![401, 404].includes(err.response?.status)) {
+        setOffline(true);
+        return;
+      }
       localStorage.removeItem("tradixToken");
       localStorage.removeItem("tradixUser");
       setUser(null);
@@ -90,6 +96,7 @@ export const AuthProvider = ({ children }) => {
         wallet,
         isAuthenticated: Boolean(user),
         isLoading,
+        offline,
         login,
         register,
         logout,

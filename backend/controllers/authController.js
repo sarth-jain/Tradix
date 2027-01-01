@@ -8,16 +8,16 @@ function sanitizeUser(user) {
     id: user._id,
     name: user.name,
     email: user.email,
-    phone: user.phone,
-    pan: user.pan,
   };
 }
 
 async function register(req, res, next) {
-  const { name, email, phone, pan, password } = req.body;
+  const { name, email, password } = req.body || {};
 
-  if (!name || !email || !phone || !pan || !password) {
-    return res.status(400).json({ message: "All fields are required." });
+  if (typeof name !== "string" || !name.trim() || name.length > 80 ||
+      typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+      typeof password !== "string" || !password) {
+    return res.status(400).json({ message: "Enter a name, valid email and password." });
   }
 
   if (String(password).length < 6) {
@@ -25,7 +25,7 @@ async function register(req, res, next) {
   }
 
   try {
-    const newUser = new UsersModel({ name, email, phone, pan });
+    const newUser = new UsersModel({ name, email: email.trim().toLowerCase() });
     const registeredUser = await UsersModel.register(newUser, password);
     const wallet = await ensureWalletInitialized(registeredUser._id);
     const token = signAuthToken(registeredUser);
@@ -45,18 +45,19 @@ async function register(req, res, next) {
 }
 
 function login(req, res, next) {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
 
-  if (!email || !password) {
+  if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
     return res.status(400).json({ message: "Email and password are required." });
   }
 
+  req.body.email = email.trim().toLowerCase();
   passport.authenticate("local", { session: false }, async (err, user, info) => {
     if (err) {
       return next(err);
     }
     if (!user) {
-      return res.status(401).json({ message: info?.message || "Invalid email or password." });
+      return res.status(401).json({ message: "Invalid email or password." });
     }
 
     try {

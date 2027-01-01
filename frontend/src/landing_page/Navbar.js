@@ -9,11 +9,7 @@ function Navbar() {
     <nav className="navbar navbar-expand-lg tradix-navbar py-3">
       <div className="container">
         <Link className="navbar-brand d-flex align-items-center gap-2" to="/">
-          <img
-            src="media/images/logo.svg"
-            style={{ height: "28px", width: "auto" }}
-            alt="Tradix logo"
-          />
+          <span className="wordmark"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#48e0b4"/><path d="M8 24L15 16L20 21L28 11M20 11H28V19" stroke="#082820" strokeWidth="3" fill="none" strokeLinejoin="round"/></svg>Tradix</span>
         </Link>
 
         <button
@@ -38,7 +34,7 @@ function Navbar() {
             </li>
             <li className="nav-item">
               <NavLink className="nav-link tradix-nav-link" to="/pricing">
-                Paper Model
+                Trading rules
               </NavLink>
             </li>
             <li className="nav-item">
@@ -78,7 +74,7 @@ function Navbar() {
               className="tradix-btn-primary"
               style={{ padding: "0.52rem 1.15rem", fontSize: "0.9rem" }}
             >
-              Start Paper Trading
+              Get started
             </Link>
           </div>
         </div>

@@ -49,15 +49,15 @@ function useChartColors() {
   };
 }
 
-export function PortfolioPerformanceChart({ history = [] }) {
+export function PortfolioPerformanceChart({ history = [], metric = "totalAccountValue" }) {
   const colors = useChartColors();
 
   const data = {
-    labels: history.map((h) => h.label),
+    labels: history.map((h, i) => "Snapshot " + (i + 1)),
     datasets: [
       {
-        label: "Total Account Value (₹)",
-        data: history.map((h) => h.totalAccountValue),
+        label: ({ holdingsValue: "Equity", cashBalance: "Cash", totalAccountValue: "Total value" })[metric] + " (₹)",
+        data: history.map((h) => h[metric]),
         borderColor: "#10B981",
         backgroundColor: "rgba(16, 185, 129, 0.16)",
         fill: true,
@@ -71,10 +71,11 @@ export function PortfolioPerformanceChart({ history = [] }) {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
-      legend: { labels: { color: colors.legendColor } },
+      legend: { display: false },
+      tooltip: { callbacks: { title: items => history[items[0].dataIndex].label } },
     },
     scales: {
-      x: { ticks: { color: colors.tickColor }, grid: { color: colors.gridColor } },
+      x: { ticks: { color: colors.tickColor, maxTicksLimit: 5 }, grid: { display: false } },
       y: { ticks: { color: colors.tickColor }, grid: { color: colors.gridColor } },
     },
   };

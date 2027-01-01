@@ -13,8 +13,6 @@ const tradingEngine = require("./services/tradingEngine");
 const DEMO_USER = {
   name: "Demo Trader",
   email: "demo@tradix.in",
-  phone: "9876543210",
-  pan: "ABCDE1234F",
   password: process.env.DEMO_USER_PASSWORD || "Demo@1234",
 };
 
@@ -24,7 +22,7 @@ async function seed() {
     process.exit(1);
   }
 
-  await mongoose.connect(MONGO_URL);
+  await require("./config/database").connectDatabase(MONGO_URL);
   console.log("Connected to MongoDB for seeding...");
 
   let user = await UsersModel.findOne({ email: DEMO_USER.email });
@@ -33,8 +31,6 @@ async function seed() {
       new UsersModel({
         name: DEMO_USER.name,
         email: DEMO_USER.email,
-        phone: DEMO_USER.phone,
-        pan: DEMO_USER.pan,
       }),
       DEMO_USER.password
     );
@@ -47,7 +43,7 @@ async function seed() {
 
   await UserPreferencesModel.findOneAndUpdate(
     { userId: user._id },
-    { $setOnInsert: { userId: user._id, theme: "dark", defaultOrderType: "MARKET", aiPortfolioConsent: true } },
+    { $setOnInsert: { userId: user._id, theme: "dark", defaultOrderType: "MARKET", aiPortfolioConsent: false } },
     { upsert: true, new: true }
   );
 
@@ -123,7 +119,9 @@ async function seed() {
   console.log("Seeding complete.");
 }
 
-seed().catch((err) => {
+module.exports = { seed, DEMO_USER };
+
+if (require.main === module) seed().catch((err) => {
   console.error("Seed error:", err);
   process.exit(1);
 });

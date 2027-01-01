@@ -5,7 +5,7 @@ import AuthGate from "./AuthGate";
 import { useAuth } from "../context/AuthContext";
 
 const Home = () => {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, offline, refreshAccount } = useAuth();
 
   if (isLoading) {
     return (
@@ -24,6 +24,11 @@ const Home = () => {
       </div>
     );
   }
+
+  if (offline) return <main className="card" role="alert">
+    <h2>Unable to refresh your account</h2>
+    <button className="btn btn-green" onClick={refreshAccount}>Reconnect</button>
+  </main>;
 
   if (!isAuthenticated) {
     return <AuthGate />;

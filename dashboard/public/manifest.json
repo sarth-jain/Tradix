@@ -1,0 +1,15 @@
+{
+  "name": "Tradix | Paper trading",
+  "short_name": "Tradix",
+  "icons": [
+    {
+      "src": "mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#090f17",
+  "background_color": "#090f17"
+}

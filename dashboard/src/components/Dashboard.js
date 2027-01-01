@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import AiAssistantView from "./AiAssistantView";
 import AlertsView from "./AlertsView";
@@ -52,6 +52,7 @@ const Dashboard = () => {
               <Route path="/journal" element={<JournalView />} />
               <Route path="/calculators" element={<CalculatorsView />} />
               <Route path="/ai" element={<AiAssistantView />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
         </div>

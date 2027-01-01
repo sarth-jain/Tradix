@@ -31,12 +31,18 @@ const categories = [
   },
 ];
 
-function CreateTicket() {
+function CreateTicket({ query = "" }) {
+  const term = query.trim().toLowerCase();
+  const results = categories.map(category => ({
+    ...category,
+    links: category.links.filter(link => (category.title + " " + link.label).toLowerCase().includes(term)),
+  })).filter(category => category.links.length);
   return (
     <div className="container py-5">
       <h2 className="fw-bold mb-4">Browse Help Topics</h2>
       <div className="row g-4">
-        {categories.map((cat) => (
+        {!results.length && <p role="status">No matching topics. Try “wallet” or “account”.</p>}
+        {results.map((cat) => (
           <div className="col-md-4" key={cat.title}>
             <div className="tradix-card p-4 h-100">
               <h5 className="fw-bold mb-3">

@@ -73,7 +73,7 @@ async function createOrder(req, res, next) {
     const status = result.idempotentReplay ? 200 : 201;
     return res.status(status).json({
       message:
-        result.order.status === "PENDING"
+        result.idempotentReplay ? "Order already recorded." : result.order.status === "PENDING"
           ? "Limit order placed and funds/shares reserved."
           : "Order executed successfully.",
       order: result.order,

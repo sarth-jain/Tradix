@@ -1,3 +1,4 @@
+const { runTrade, usesTransactions } = require("../config/database");
 const { INITIAL_VIRTUAL_BALANCE_PAISE } = require("../config/env");
 const { HoldingsModel } = require("../model/HoldingsModel");
 const { OrdersModel } = require("../model/OrdersModel");
@@ -43,8 +44,8 @@ async function placeOrder(userId, rawOrder) {
   if (!["MARKET", "LIMIT"].includes(orderType)) {
     throw new TradingError("Order type must be MARKET or LIMIT.", 400);
   }
-  if (!Number.isInteger(qty) || qty <= 0) {
-    throw new TradingError("Quantity must be a positive whole number.", 400);
+  if (!Number.isSafeInteger(qty) || qty > 1000000 || qty <= 0) {
+    throw new TradingError("Quantity must be a whole number between 1 and 1,000,000.", 400);
   }
 
   const quote = marketDataService.getStockQuote(symbol);
@@ -55,8 +56,8 @@ async function placeOrder(userId, rawOrder) {
   let limitPrice = null;
   if (orderType === "LIMIT") {
     limitPrice = Number(rawOrder.price ?? rawOrder.limitPrice);
-    if (!Number.isFinite(limitPrice) || limitPrice <= 0) {
-      throw new TradingError("Limit orders require a valid positive limit price.", 400);
+    if (!Number.isFinite(limitPrice) || limitPrice <= 0 || limitPrice > 10000000 || toRupees(toPaise(limitPrice)) !== limitPrice) {
+      throw new TradingError("Limit orders require a positive price up to ₹1 crore with at most two decimal places.", 400);
     }
   }
 
@@ -65,6 +66,9 @@ async function placeOrder(userId, rawOrder) {
   if (idempotencyKey) {
     const existingOrder = await OrdersModel.findOne({ userId, idempotencyKey });
     if (existingOrder) {
+      if (existingOrder.status === "REJECTED") {
+        throw new TradingError(existingOrder.rejectionReason, 400, existingOrder);
+      }
       const wallet = await WalletModel.findOne({ userId });
       return {
         order: existingOrder,
@@ -111,6 +115,7 @@ async function placeOrder(userId, rawOrder) {
       idempotencyKey,
     });
   } catch (err) {
+    if (usesTransactions()) throw err;
     // Handle concurrent duplicate request hitting the unique idempotency index
     if (err.code === 11000 && idempotencyKey) {
       const existingOrder = await OrdersModel.findOne({ userId, idempotencyKey });
@@ -127,7 +132,7 @@ async function placeOrder(userId, rawOrder) {
   }
 }
 
-async function executeImmediateBuy({ userId, quote, qty, orderType, idempotencyKey }) {
+async function executeImmediateBuy({ userId, quote, qty, orderType, idempotencyKey, pending }) {
   const execPrice = quote.price;
   const execPricePaise = toPaise(execPrice);
   const totalCostPaise = execPricePaise * qty;
@@ -196,7 +201,7 @@ async function executeImmediateBuy({ userId, quote, qty, orderType, idempotencyK
       });
     }
 
-    const order = await OrdersModel.create({
+    const order = pending || await OrdersModel.create({
       userId,
       name: quote.symbol,
       qty,
@@ -229,6 +234,7 @@ async function executeImmediateBuy({ userId, quote, qty, orderType, idempotencyK
       idempotentReplay: false,
     };
   } catch (err) {
+    if (usesTransactions()) throw err;
     // Compensating rollback so wallet balance never drifts if order/holding write fails
     await WalletModel.updateOne({ userId }, { $inc: { balancePaise: totalCostPaise } });
     throw err;
@@ -300,6 +306,7 @@ async function placePendingLimitBuy({ userId, quote, qty, limitPrice, idempotenc
       idempotentReplay: false,
     };
   } catch (err) {
+    if (usesTransactions()) throw err;
     await WalletModel.updateOne(
       { userId, reservedPaise: { $gte: reservePaise } },
       { $inc: { reservedPaise: -reservePaise } }
@@ -308,7 +315,7 @@ async function placePendingLimitBuy({ userId, quote, qty, limitPrice, idempotenc
   }
 }
 
-async function executeImmediateSell({ userId, quote, qty, orderType, idempotencyKey }) {
+async function executeImmediateSell({ userId, quote, qty, orderType, idempotencyKey, pending }) {
   const execPrice = quote.price;
   const execPricePaise = toPaise(execPrice);
   const proceedsPaise = execPricePaise * qty;
@@ -365,7 +372,7 @@ async function executeImmediateSell({ userId, quote, qty, orderType, idempotency
       await HoldingsModel.deleteOne({ _id: preHolding._id, qty: 0, reservedQty: 0 });
     }
 
-    const order = await OrdersModel.create({
+    const order = pending || await OrdersModel.create({
       userId,
       name: quote.symbol,
       qty,
@@ -398,6 +405,7 @@ async function executeImmediateSell({ userId, quote, qty, orderType, idempotency
       idempotentReplay: false,
     };
   } catch (err) {
+    if (usesTransactions()) throw err;
     // Compensate holding quantity if wallet/order write fails
     await HoldingsModel.updateOne({ _id: preHolding._id }, { $inc: { qty } });
     throw err;
@@ -455,6 +463,7 @@ async function placePendingLimitSell({ userId, quote, qty, limitPrice, idempoten
       idempotentReplay: false,
     };
   } catch (err) {
+    if (usesTransactions()) throw err;
     await HoldingsModel.updateOne(
       { _id: lockedHolding._id, reservedQty: { $gte: qty } },
       { $inc: { reservedQty: -qty } }
@@ -479,36 +488,61 @@ async function cancelOrder(userId, orderId) {
     throw new TradingError(`Only PENDING orders can be cancelled (current status: ${existing.status}).`, 400);
   }
 
+  const wallet = await releaseReservation(userId, cancelledOrder);
+  return { order: cancelledOrder, wallet: formatWallet(wallet) };
+}
+
+async function releaseReservation(userId, order) {
   let wallet = await WalletModel.findOne({ userId });
 
-  if (cancelledOrder.mode === "BUY" && cancelledOrder.reservedPaise > 0) {
+  if (order.mode === "BUY" && order.reservedPaise > 0) {
     wallet = await WalletModel.findOneAndUpdate(
-      { userId, reservedPaise: { $gte: cancelledOrder.reservedPaise } },
-      { $inc: { reservedPaise: -cancelledOrder.reservedPaise } },
+      { userId, reservedPaise: { $gte: order.reservedPaise } },
+      { $inc: { reservedPaise: -order.reservedPaise } },
       { new: true }
     );
 
     await TransactionModel.create({
       userId,
       type: "RELEASE",
-      symbol: cancelledOrder.name,
-      qty: cancelledOrder.qty,
+      symbol: order.name,
+      qty: order.qty,
       amountPaise: 0,
       balanceAfterPaise: wallet.balancePaise,
-      orderId: cancelledOrder._id,
-      description: `Released ₹${toRupees(cancelledOrder.reservedPaise).toFixed(2)} from cancelled BUY ${cancelledOrder.name}`,
+      orderId: order._id,
+      description: `Released ₹${toRupees(order.reservedPaise).toFixed(2)} from reserved BUY ${order.name}`,
     });
-  } else if (cancelledOrder.mode === "SELL") {
-    await HoldingsModel.findOneAndUpdate(
-      { userId, name: cancelledOrder.name, reservedQty: { $gte: cancelledOrder.qty } },
-      { $inc: { reservedQty: -cancelledOrder.qty } }
+  } else if (order.mode === "SELL") {
+    const released = await HoldingsModel.findOneAndUpdate(
+      { userId, name: order.name, reservedQty: { $gte: order.qty } },
+      { $inc: { reservedQty: -order.qty } }
     );
+    if (!released) throw new Error("Missing reserved shares");
   }
+  return wallet;
+}
 
-  return {
-    order: cancelledOrder,
-    wallet: formatWallet(wallet),
-  };
+// Called inside the simulator's transaction. Retain the limit, order ID
+// and replay key while recording the actual fill separately.
+async function matchPendingOrders(userId) {
+  if (!usesTransactions()) throw new Error("Matching requires a replica set");
+  const orders = await OrdersModel.find({ userId, status: "PENDING" }).sort({ createdAt: 1 });
+  let fills = 0;
+  for (const pending of orders) {
+    const quote = marketDataService.getStockQuote(pending.name);
+    const buy = pending.mode === "BUY";
+    if (!quote || (buy ? quote.price > pending.price : quote.price < pending.price)) continue;
+    await releaseReservation(userId, pending);
+    pending.status = "EXECUTED";
+    pending.executedAt = new Date();
+    pending.executedPrice = quote.price;
+    pending.reservedPaise = 0;
+    await pending.save();
+    const execute = buy ? executeImmediateBuy : executeImmediateSell;
+    await execute({ userId, quote, qty: pending.qty, orderType: "LIMIT", pending });
+    fills++;
+  }
+  return fills;
 }
 
 async function resetPortfolio(userId, confirm) {
@@ -518,12 +552,9 @@ async function resetPortfolio(userId, confirm) {
 
   await ensureWalletInitialized(userId);
 
-  await Promise.all([
-    HoldingsModel.deleteMany({ userId }),
-    PositionsModel.deleteMany({ userId }),
-    OrdersModel.deleteMany({ userId }),
-    PortfolioSnapshotModel.deleteMany({ userId }),
-  ]);
+  for (const model of [HoldingsModel, PositionsModel, OrdersModel, PortfolioSnapshotModel]) {
+    await model.deleteMany({ userId });
+  }
 
   const resetWallet = await WalletModel.findOneAndUpdate(
     { userId },
@@ -553,9 +584,25 @@ async function resetPortfolio(userId, confirm) {
   };
 }
 
+// Persist a rejected order for the audit trail, then surface its validation error
+// only after commit. Unexpected failures abort the whole transaction.
+async function submit(userId, rawOrder) {
+  const result = await runTrade(async () => {
+    try {
+      return await placeOrder(userId, rawOrder);
+    } catch (error) {
+      if (error instanceof TradingError && error.order?.status === "REJECTED") return error;
+      throw error;
+    }
+  });
+  if (result instanceof TradingError) throw result;
+  return result;
+}
+
 module.exports = {
   TradingError,
-  placeOrder,
-  cancelOrder,
-  resetPortfolio,
+  placeOrder: submit,
+  matchPendingOrders,
+  cancelOrder: (...args) => runTrade(() => cancelOrder(...args)),
+  resetPortfolio: (...args) => runTrade(() => resetPortfolio(...args)),
 };

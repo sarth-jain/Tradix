@@ -75,10 +75,8 @@ function computeValuation(wallet, holdings) {
 }
 
 async function recordPortfolioSnapshot(userId) {
-  const [wallet, holdings] = await Promise.all([
-    ensureWalletInitialized(userId),
-    HoldingsModel.find({ userId }),
-  ]);
+  const wallet = await ensureWalletInitialized(userId);
+  const holdings = await HoldingsModel.find({ userId });
 
   const val = computeValuation(wallet, holdings);
 
@@ -163,8 +161,9 @@ async function getPortfolioAnalytics(userId) {
 
   // Ensure at least one baseline snapshot exists
   let snapshots = await PortfolioSnapshotModel.find({ userId })
-    .sort({ recordedAt: 1 })
+    .sort({ recordedAt: -1, _id: -1 })
     .limit(90);
+  snapshots.reverse();
 
   if (snapshots.length === 0) {
     const initialSnap = await recordPortfolioSnapshot(userId);

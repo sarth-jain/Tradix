@@ -13,6 +13,7 @@ const statusColors = {
 };
 
 const Orders = () => {
+  const [failed, setFailed] = useState(false);
   const [allOrders, setAllOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const { portfolioVersion, triggerRefresh } = useContext(GeneralContext);
@@ -21,10 +22,11 @@ const Orders = () => {
 
   useEffect(() => {
     setIsLoading(true);
+    setFailed(false);
     apiClient
       .get("/api/orders")
       .then((res) => setAllOrders(res.data || []))
-      .catch(() => setAllOrders([]))
+      .catch(() => setFailed(true))
       .finally(() => setIsLoading(false));
   }, [portfolioVersion]);
 
@@ -38,6 +40,8 @@ const Orders = () => {
       showToast(err.response?.data?.message || "Could not cancel order.", "error");
     }
   };
+
+  if (failed) return <div className="card" role="alert">Could not load orders. <button className="btn btn-outline" onClick={triggerRefresh}>Retry</button></div>;
 
   return (
     <div>

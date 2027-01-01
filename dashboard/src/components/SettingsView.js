@@ -39,14 +39,7 @@ const SettingsView = () => {
               <p style={{ color: "var(--text-muted)" }}>Email</p>
               <strong>{user?.email}</strong>
             </div>
-            <div className="data">
-              <p style={{ color: "var(--text-muted)" }}>Phone</p>
-              <strong>{user?.phone}</strong>
-            </div>
-            <div className="data">
-              <p style={{ color: "var(--text-muted)" }}>PAN</p>
-              <strong>{user?.pan}</strong>
-            </div>
+
           </div>
 
           <button

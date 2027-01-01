@@ -11,8 +11,6 @@ function Signup() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    phone: "",
-    pan: "",
     password: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -49,17 +47,13 @@ function Signup() {
           email: formData.email,
           password: formData.password,
         });
-        localStorage.setItem("tradixToken", res.data.token);
-        localStorage.setItem("tradixUser", JSON.stringify(res.data.user));
         setAuthToken(res.data.token);
         setSuccess(`Welcome back, ${res.data.user.name}!`);
       } else {
         const res = await axios.post(`${API_URL}/api/auth/register`, formData);
-        localStorage.setItem("tradixToken", res.data.token);
-        localStorage.setItem("tradixUser", JSON.stringify(res.data.user));
         setAuthToken(res.data.token);
         setSuccess(`Account created for ${res.data.user.name} with ₹1,00,000 virtual funds!`);
-        setFormData({ name: "", email: "", phone: "", pan: "", password: "" });
+        setFormData({ name: "", email: "", password: "" });
       }
     } catch (err) {
       setError(
@@ -115,8 +109,8 @@ function Signup() {
             <form onSubmit={handleSubmit}>
               {!isLogin && (
                 <div className="mb-3">
-                  <label className="form-label">Full Name</label>
-                  <input
+                  <label htmlFor="name" className="form-label">Full Name</label>
+                <input id="name"
                     type="text"
                     className="form-control"
                     name="name"
@@ -129,8 +123,8 @@ function Signup() {
               )}
 
               <div className="mb-3">
-                <label className="form-label">Email Address</label>
-                <input
+                <label htmlFor="email" className="form-label">Email Address</label>
+                <input id="email"
                   type="email"
                   className="form-control"
                   name="email"
@@ -141,39 +135,11 @@ function Signup() {
                 />
               </div>
 
-              {!isLogin && (
-                <>
-                  <div className="mb-3">
-                    <label className="form-label">Phone Number</label>
-                    <input
-                      type="tel"
-                      className="form-control"
-                      name="phone"
-                      placeholder="Enter your 10-digit mobile number"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
 
-                  <div className="mb-3">
-                    <label className="form-label">PAN Number</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      name="pan"
-                      placeholder="Enter your PAN (e.g. ABCDE1234F)"
-                      value={formData.pan}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-                </>
-              )}
 
               <div className="mb-3">
-                <label className="form-label">Password</label>
-                <input
+                <label htmlFor="password" className="form-label">Password</label>
+                <input id="password"
                   type="password"
                   className="form-control"
                   name="password"

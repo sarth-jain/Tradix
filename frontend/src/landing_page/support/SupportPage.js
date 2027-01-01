@@ -3,10 +3,11 @@ import Hero from './Hero';
 import CreateTicket from './CreateTicket';
 
 function Support() {
+    const [query, setQuery] = React.useState("");
     return ( 
         <>
-            <Hero></Hero>
-            <CreateTicket></CreateTicket>
+            <Hero query={query} onSearch={setQuery} />
+            <CreateTicket query={query} />
         </>
      );
 }

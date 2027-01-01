@@ -21,13 +21,15 @@ const insightBadgeColor = {
 };
 
 const Holdings = ({ compact = false }) => {
+  const [failed, setFailed] = useState(false);
   const [allHoldings, setAllHoldings] = useState([]);
   const [analytics, setAnalytics] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const { portfolioVersion, openOrderWindow } = useContext(GeneralContext);
+  const { portfolioVersion, openOrderWindow, triggerRefresh } = useContext(GeneralContext);
 
   useEffect(() => {
     setIsLoading(true);
+    setFailed(false);
     const reqs = compact
       ? [apiClient.get("/api/holdings")]
       : [apiClient.get("/api/holdings"), apiClient.get("/api/portfolio/analytics")];
@@ -37,9 +39,11 @@ const Holdings = ({ compact = false }) => {
         setAllHoldings(holdRes.data || []);
         if (anaRes) setAnalytics(anaRes.data);
       })
-      .catch(() => setAllHoldings([]))
+      .catch(() => setFailed(true))
       .finally(() => setIsLoading(false));
   }, [portfolioVersion, compact]);
+
+  if (failed) return <div role="alert" className="card">Could not load holdings. <button className="btn btn-outline" onClick={triggerRefresh}>Retry</button></div>;
 
   const totalInvestment = allHoldings.reduce(
     (sum, stock) => sum + stock.avg * stock.qty,

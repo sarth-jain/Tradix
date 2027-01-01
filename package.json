@@ -1,0 +1,12 @@
+{
+  "name": "tradix",
+  "private": true,
+  "scripts": {
+    "setup": "npm ci --prefix backend && npm ci --prefix frontend && npm ci --prefix dashboard",
+    "build": "npm run build --prefix frontend && npm run build --prefix dashboard",
+    "demo": "npm run build && node backend/demo.js",
+    "preview": "node backend/demo.js",
+    "test": "npm test --prefix backend && npm test --prefix dashboard -- --watchAll=false --runInBand",
+    "integration": "node --test backend/integration.test.js"
+  }
+}

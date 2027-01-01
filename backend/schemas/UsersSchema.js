@@ -17,17 +17,6 @@ const UsersSchema = new Schema(
       lowercase: true,
       trim: true,
     },
-    phone: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    pan: {
-      type: String,
-      required: true,
-      uppercase: true,
-      trim: true,
-    },
   },
   { timestamps: true }
 );

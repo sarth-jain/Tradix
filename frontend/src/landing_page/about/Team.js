@@ -35,13 +35,10 @@ function Team() {
 
           <div className="col-md-8" style={{ lineHeight: "1.8" }}>
             <p>
-              Sarth designed and engineered Tradix as an intelligent stock trading simulation and
-              portfolio analytics platform built on MongoDB, Express, React, and Node.js.
+              Tradix is Sarth’s AI-assisted full-stack project, built with MongoDB, Express, React and Node.js. It started as a Zerodha-inspired exercise in understanding how orders affect a portfolio.
             </p>
             <p>
-              The platform focuses on clean software architecture, reliable financial math, atomic
-              order execution, responsive design, and clear educational explanations for retail
-              learners.
+              Try a limit buy below the quoted price. Compare the available balance with the reserved cash, then cancel the order and check the wallet ledger.
             </p>
             <div className="d-flex gap-3 flex-wrap mt-3">
               <Link to="/" className="tradix-btn-outline" style={{ padding: "0.45rem 1rem", fontSize: "0.88rem" }}>

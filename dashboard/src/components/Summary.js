@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
 import apiClient from "../api/client";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import GeneralContext from "./GeneralContext";
 import {
   PortfolioPerformanceChart,
@@ -20,17 +21,42 @@ const Summary = () => {
   const [topStocks, setTopStocks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const { user, wallet } = useAuth();
-  const { portfolioVersion, openOrderWindow } = useContext(GeneralContext);
+  const [failed, setFailed] = useState(false);
+  const [metric, setMetric] = useState("holdingsValue");
+  const { user, wallet, refreshAccount } = useAuth();
+  const { showToast } = useToast();
+  const [preview, setPreview] = useState(false);
+  const [advancing, setAdvancing] = useState(false);
+  const { portfolioVersion, openOrderWindow, triggerRefresh } = useContext(GeneralContext);
+
+  useEffect(() => {
+    if (window.location.origin !== "http://localhost:3001") return;
+    fetch("/preview.json").then(r => r.json()).then(data => setPreview(data.temporary === true)).catch(() => {});
+  }, []);
+
+  async function advanceMarket() {
+    setAdvancing(true);
+    try {
+      const { data } = await apiClient.post("/api/preview/advance", {});
+      await refreshAccount();
+      triggerRefresh();
+      showToast("Price update " + data.step + " · " + data.fills + " orders filled · " + data.triggeredCount + " alerts triggered", "success");
+    } catch {
+      showToast("Could not advance prices. Refresh to check the current market.", "error");
+    } finally {
+      setAdvancing(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
     setIsLoading(true);
+    setFailed(false);
 
     Promise.all([
       apiClient.get("/api/portfolio/analytics"),
       apiClient.get("/api/orders"),
-      apiClient.get("/api/market/stocks?limit=5"),
+      apiClient.get("/api/market/stocks?limit=5&sortBy=changePercent"),
     ])
       .then(([anaRes, ordRes, mktRes]) => {
         if (!active) return;
@@ -38,7 +64,7 @@ const Summary = () => {
         setRecentOrders((ordRes.data || []).slice(0, 5));
         setTopStocks(mktRes.data?.stocks || []);
       })
-      .catch(() => {})
+      .catch(() => { if (active) setFailed(true); })
       .finally(() => {
         if (active) setIsLoading(false);
       });
@@ -48,9 +74,16 @@ const Summary = () => {
     };
   }, [portfolioVersion]);
 
+  if (failed) return <div className="card" role="alert">
+    <h2>Portfolio unavailable</h2>
+    <p>We could not load your account and market data.</p>
+    <button className="btn btn-green" onClick={triggerRefresh}>Retry</button>
+  </div>;
+  if (isLoading) return <div className="card skeleton" role="status" aria-label="Loading overview" style={{ height: 240 }} />;
+
   const firstName = (user?.name || "Trader").split(" ")[0];
   const s = analytics?.summary;
-  const availableBalance = s?.availableCash ?? wallet?.available ?? 100000;
+  const availableBalance = s?.availableCash ?? wallet?.available;
   const totalAccountValue = s?.totalAccountValue ?? availableBalance;
   const totalInvestment = s?.totalInvested ?? 0;
   const unrealizedPnl = s?.unrealizedPnl ?? 0;
@@ -63,12 +96,13 @@ const Summary = () => {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Welcome back, {firstName}</h1>
+          <h1 className="page-title">Portfolio overview</h1>
           <p className="page-subtitle">
-            Portfolio performance, sector allocation, daily P&L, and simulated market overview.
+            {preview ? "Local demo · Advance prices to test limit orders and alerts." : "Welcome back, " + firstName + ". Here’s how your paper trades are doing."}
           </p>
         </div>
         <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          {preview && <button type="button" disabled={advancing} className="btn btn-outline" onClick={advanceMarket} title="Simulate new stock prices, check pending orders and trigger alerts">{advancing ? "Updating…" : "Advance prices →"}</button>}
           <Link to="/trade" className="btn btn-green">
             Trade Stocks
           </Link>
@@ -78,14 +112,7 @@ const Summary = () => {
         </div>
       </div>
 
-      {isLoading ? (
-        <div className="kpi-grid">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <div className="card skeleton" style={{ height: "96px" }} key={n} />
-          ))}
-        </div>
-      ) : (
-        <div className="kpi-grid">
+        <div className="kpi-grid overview-grid">
           <div className="card">
             <div className="kpi-label">Total Portfolio Value</div>
             <div className="kpi-value">{formatINR(totalAccountValue)}</div>
@@ -105,11 +132,11 @@ const Summary = () => {
             <div className="kpi-label">Invested Capital ({s?.holdingsCount || 0})</div>
             <div className="kpi-value">{formatINR(totalInvestment)}</div>
             <div style={{ fontSize: "12px", color: "var(--text-muted)", marginTop: "4px" }}>
-              Cur. Equity: {formatINR(s?.holdingsCurrentValue)}
+              Equity: {formatINR(s?.holdingsCurrentValue)}
             </div>
           </div>
           <div className="card">
-            <div className="kpi-label">Daily / Unrealized P&L</div>
+            <div className="kpi-label">Unrealized P&L</div>
             <div className={`kpi-value ${unrealizedPnl >= 0 ? "profit" : "loss"}`}>
               {unrealizedPnl >= 0 ? "+" : ""}
               {formatINR(unrealizedPnl)}
@@ -130,16 +157,19 @@ const Summary = () => {
             </div>
           </div>
         </div>
-      )}
 
       <div className="split-grid" style={{ marginBottom: "18px" }}>
         <div className="card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-            <h3 style={{ margin: 0, fontSize: "16px" }}>Portfolio Performance History</h3>
-            <span className="demo-chip">Snapshot Series</span>
+            <h3 style={{ margin: 0, fontSize: "16px" }}>Portfolio history</h3>
+            <select className="metric-select" aria-label="Chart metric" value={metric} onChange={e => setMetric(e.target.value)}>
+              <option value="holdingsValue">Equity value</option>
+              <option value="cashBalance">Cash balance</option>
+              <option value="totalAccountValue">Total value</option>
+            </select>
           </div>
           {analytics?.history?.length > 0 ? (
-            <PortfolioPerformanceChart history={analytics.history} />
+            <PortfolioPerformanceChart history={analytics.history} metric={metric} />
           ) : (
             <div className="empty-state">
               <p>Performance snapshots appear automatically as you execute trades.</p>
@@ -165,7 +195,7 @@ const Summary = () => {
         </div>
       </div>
 
-      <div className="split-grid">
+      <div className="split-grid activity-grid">
         <div className="card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
             <h3 style={{ margin: 0, fontSize: "16px" }}>Recent Orders</h3>
@@ -211,7 +241,7 @@ const Summary = () => {
 
         <div className="card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-            <h3 style={{ margin: 0, fontSize: "16px" }}>Market Movers (Demo)</h3>
+            <h3 style={{ margin: 0, fontSize: "16px" }}>Top gainers</h3>
             <Link to="/markets" style={{ fontSize: "13px", textDecoration: "none" }}>
               Explore →
             </Link>

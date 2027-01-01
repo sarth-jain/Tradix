@@ -5,9 +5,9 @@ const FEATURES = [
     icon: "fa-solid fa-bolt",
     color: "#10B981",
     bg: "rgba(16, 185, 129, 0.14)",
-    title: "Atomic Paper Trading Engine",
+    title: "Practice orders",
     description:
-      "Execute simulated market and limit orders with server-side price validation, balance checks, and idempotency protection.",
+      "Compare market and limit orders. See how much cash a pending order reserves and release it by cancelling.",
   },
   {
     icon: "fa-solid fa-chart-pie",
@@ -39,7 +39,7 @@ const FEATURES = [
     bg: "rgba(6, 182, 212, 0.14)",
     title: "Personal Trading Journal",
     description:
-      "Document trade rationale, strategy tags, outcomes, and win-rate metrics linked directly to your simulated trades.",
+      "Document trade rationale, strategy tags, outcomes, and win-rate metrics for your simulated trades.",
   },
   {
     icon: "fa-solid fa-robot",
@@ -55,11 +55,10 @@ function Features() {
   return (
     <section className="container py-5">
       <div className="text-center mb-5">
-        <span className="tradix-badge mb-2">Core Capabilities</span>
-        <h2 className="fw-bold mt-2">Built like a modern fintech workspace</h2>
+        <span className="tradix-badge mb-2">Inside Tradix</span>
+        <h2 className="fw-bold mt-2">From your first trade to your next decision</h2>
         <p className="mx-auto" style={{ maxWidth: "620px", color: "var(--text-muted)" }}>
-          Every tool inside Tradix is engineered to help learners and aspiring traders practice
-          disciplined decision-making without financial risk.
+          Find a stock, test an idea and see how it changes your portfolio.
         </p>
       </div>
 

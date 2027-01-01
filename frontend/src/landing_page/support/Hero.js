@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-function Hero() {
+function Hero({ query, onSearch }) {
   return (
     <section className="container-fluid py-5" id="supportHero">
       <div className="container">
@@ -18,7 +18,8 @@ function Hero() {
               Learn how paper trading, virtual wallets, and limit orders work
             </h1>
             <input
-              placeholder="Browse help topics below (e.g., virtual balance, limit orders, reset)"
+              type="search" value={query} onChange={e => onSearch(e.target.value)}
+              placeholder="Search topics, e.g. wallet, limit, reset"
               aria-label="Help topic search"
             />
           </div>

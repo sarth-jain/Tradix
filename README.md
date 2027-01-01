@@ -1,7 +1,39 @@
-# Tradix — Intelligent Stock Trading & Portfolio Analytics Platform
+# Tradix · Indian stock market simulator
 
-> **Trade smarter. Invest confidently.**  
-> A full-stack MERN simulated stock trading, portfolio analytics, and financial education platform.
+Tradix is a full-stack paper trading app for exploring 20 simulated NSE stocks. Start with ₹1,00,000 in virtual cash, place market or limit orders and see how fills, cancellations and changes in price affect a portfolio.
+
+## Run the portfolio demo
+
+Use Node.js 22.13+ and npm from the repository root. The project was tested on Node.js 26.15.0.
+
+```sh
+npm run setup
+npm run demo
+```
+
+Open [Tradix](http://localhost:3000) and choose **Try the demo**. The dashboard runs on port 3001 and the API on port 3002. The first demo or integration run downloads a MongoDB binary, around 882 MB on Windows during testing. Allow time for the download and both React builds.
+
+The preview starts a temporary single-node replica set and seeds a sample account. It ignores the configured MongoDB URI and disables external AI. All accounts in this preview are temporary. Stop it with Ctrl+C. Run `npm run preview` to reuse the current builds or `npm run demo` to rebuild.
+
+### A two-minute walkthrough
+
+1. Open **Portfolio** in a fresh demo. The sample account holds five RELIANCE shares at ₹1,284.50 each.
+2. Place a limit sell for one share at ₹1,290. In **Orders**, check that the order is pending. The portfolio now has four available shares and one reserved.
+3. Open **Overview** and select **Advance prices** once. The first simulated update moves RELIANCE to ₹1,311.59. Check the same order ID in the API or inspect the fill in Orders. The realized gain is ₹27.09.
+4. Switch the overview chart between equity, cash and total value. Open **Wallet & Funds** to reconcile the sale with the ledger.
+5. Place a limit buy below the current quote, then cancel it. Check that reserved cash returns to the available balance.
+
+Each temporary account advances independently. The simulator changes equity quotes, checks limits and alerts, and captures portfolio snapshots. Index quotes and historical candles are illustrative. A portfolio reset clears trades and holdings but leaves the demo clock running.
+
+### Verification
+
+| Command | Coverage |
+| --- | --- |
+| `npm test` | Backend model doubles and React dashboard component tests |
+| `npm run integration` | HTTP requests against temporary MongoDB, including concurrent trades, injected write failure, cancellation and simulated buy/sell fills |
+| `npm run build` | Optimized builds of both React apps |
+
+See [the review notes](PROJECT_REVIEW.md) for implementation decisions, limitations and a suggested portfolio description.
 
 ---
 
@@ -26,7 +58,7 @@ Many beginners enter equity markets without understanding order execution mechan
 - **Smart Price Alerts & Notification Center**: Above/below price target CRUD, 1-minute `node-cron` background evaluator, atomic duplicate-notification prevention, and TopBar read/unread notification center.
 - **Personal Trading Journal & Calculators**: Trade-linked journal CRUD with strategy tags, win-rate calculation, and 5 interactive calculators (SIP, CAGR, Compound Interest, Brokerage Estimate, Trade P&L).
 - **Tradix AI Assistant**: Backend-proxied educational assistant (supports Gemini/OpenAI via `AI_API_KEY` + deterministic Demo Educational Mode fallback), per-user sliding-window rate limiting, explicit portfolio consent gate, and clear separation between factual data and AI explanations.
-- **Modern Dark/Light UI**: Centralized Tradix design tokens (`#0B1120`, `#111827`, `#10B981`, `#3B82F6`, `#F8FAFC`, `#EF4444`), Inter/Manrope typography, persistent dark/light theme preferences, responsive sidebar shell, skeleton loaders, and toast notifications.
+- **Modern Dark/Light UI**: Inter/Manrope typography, persistent dark/light theme preferences, responsive sidebar shell, skeleton loaders, and toast notifications.
 
 ---
 
@@ -62,11 +94,11 @@ Tradix/
 
 ---
 
-## 5. Installation & Local Development Setup
+## 5. Persistent development setup
 
 ### Prerequisites
-- Node.js `v18+` (tested on `v26.15.0`) and `npm`
-- MongoDB (local instance or MongoDB Atlas connection string)
+- Node.js `22.13+` (tested on `v26.15.0`) and `npm`
+- MongoDB replica set or MongoDB Atlas. Standalone MongoDB has only best-effort rollback across documents.
 
 ### 1. Install Dependencies
 ```bash
@@ -94,7 +126,7 @@ AI_MODEL=
 cd backend
 npm run seed
 ```
-This creates an idempotent local demo account:
+Only seed a disposable development database. This creates a shared demo account with predictable credentials.
 - **Email**: `demo@tradix.in`
 - **Password**: `Demo@1234` *(or `DEMO_USER_PASSWORD` if set)*
 
@@ -178,12 +210,14 @@ npm run build
 
 ## 9. Known Limitations & Future Enhancements
 
-- **Simulated Market Feed**: Quotes and historical candles come from a deterministic demo dataset (`20` NSE equities) rather than a paid real-time NSE/BSE tick feed.
+- **Simulated Market Feed**: Persistent mode uses fixed quotes. Non-marketable limit orders remain pending until cancelled in that mode. Quotes and historical candles come from a deterministic demo dataset (`20` NSE equities) rather than a paid real-time NSE/BSE tick feed.
 - **In-App Notifications**: Alert notifications are delivered in-app (email SMTP dispatch is left as a future enhancement).
 - **Future Enhancements**: Live WebSocket price streaming, automated limit-order matching cron job on live ticks, and strategy backtesting.
 
 ---
 
 ## 10. Attribution
+
+The initial codebase was generated with Antigravity. AI-assisted revisions include the local simulator, transactional order handling and integration tests.
 
 Tradix originally began as a learning project inspired by the Apna College Zerodha clone reference repository (`https://github.com/apna-college/Zerodha`), and has since been redesigned and extended into an independent full-stack trading simulation and portfolio analytics platform.

@@ -34,14 +34,15 @@ passport.use(UsersModel.createStrategy());
 
 app.get("/health", (req, res) => {
   const dbState = mongoose.connection.readyState;
-  res.status(200).json({
-    status: "ok",
+  res.status(dbState === 1 ? 200 : 503).json({
+    status: dbState === 1 ? "ok" : "unavailable",
     service: "tradix-backend",
     database: dbState === 1 ? "connected" : "disconnected",
     timestamp: new Date().toISOString(),
   });
 });
 
+app.use((req, res, next) => app.locals.previewMarket ? app.locals.previewMarket(req, res, next) : next());
 app.use(authRoutes);
 app.use(walletRoutes);
 app.use(portfolioRoutes);
@@ -57,19 +58,18 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.status || 500).json({
-    message: err.message || "Internal server error.",
-  });
+  const status = ["CastError", "ValidationError"].includes(err.name) ? 400 : err.status || 500;
+  if (status >= 500) console.error("Request failed", err.name, err.code);
+  res.status(status).json({ message: status >= 500 ? "Internal server error." : "Invalid request." });
 });
 
 async function startServer() {
   try {
     if (MONGO_URL) {
-      await mongoose.connect(MONGO_URL);
+      await require("./config/database").connectDatabase(MONGO_URL);
       console.log("DB connected");
     } else {
-      console.warn("MONGO_URL not set; starting server without database connection.");
+      throw new Error("Configure MONGO_URL or run npm run demo from the repository root.");
     }
     app.listen(PORT, () => {
       console.log(`App started on port ${PORT}`);

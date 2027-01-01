@@ -24,7 +24,7 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
   const [stockPrice, setStockPrice] = useState(initialPrice || 0);
   const [marketPrice, setMarketPrice] = useState(initialPrice || 0);
   const [availableShares, setAvailableShares] = useState(0);
-  const [idempotencyKey] = useState(createIdempotencyKey);
+  const [idempotencyKey, setIdempotencyKey] = useState(createIdempotencyKey);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -90,6 +90,10 @@ const BuyActionWindow = ({ uid, initialMode = "BUY", initialPrice = 0 }) => {
       showToast(res.data.message || `${mode} order placed for ${uid}.`, "success");
       generalContext.closeBuyWindow();
     } catch (err) {
+      if (err.response?.data?.order?.status === "REJECTED") {
+        setIdempotencyKey(createIdempotencyKey());
+        generalContext.triggerRefresh();
+      }
       const msg = err.response?.data?.message || "Failed to place order.";
       setError(msg);
       showToast(msg, "error");

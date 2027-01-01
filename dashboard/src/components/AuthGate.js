@@ -9,8 +9,6 @@ const AuthGate = () => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    phone: "",
-    pan: "",
     password: "",
   });
   const [error, setError] = useState("");
@@ -63,7 +61,7 @@ const AuthGate = () => {
 
       <div className="card" style={{ width: "100%", maxWidth: "420px", padding: "32px" }}>
         <div style={{ textAlign: "center", marginBottom: "24px" }}>
-          <img src="logo.svg" alt="Tradix logo" style={{ width: "130px", marginBottom: "12px" }} />
+          <span className="wordmark"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#48e0b4"/><path d="M8 24L15 16L20 21L28 11M20 11H28V19" stroke="#082820" strokeWidth="3" fill="none" strokeLinejoin="round"/></svg>Tradix</span>
           <h2 style={{ margin: "0 0 6px", fontSize: "20px" }}>
             {isRegister ? "Create your Tradix account" : "Sign in to Tradix Dashboard"}
           </h2>
@@ -106,34 +104,6 @@ const AuthGate = () => {
                   onChange={handleChange}
                   required
                   placeholder="Enter your full name"
-                />
-              </div>
-              <div style={{ marginBottom: "12px" }}>
-                <label style={{ display: "block", fontSize: "13px", marginBottom: "4px", color: "var(--text-secondary)" }}>
-                  Phone Number
-                </label>
-                <input
-                  type="tel"
-                  name="phone"
-                  className="input-field"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  required
-                  placeholder="10-digit mobile number"
-                />
-              </div>
-              <div style={{ marginBottom: "12px" }}>
-                <label style={{ display: "block", fontSize: "13px", marginBottom: "4px", color: "var(--text-secondary)" }}>
-                  PAN Number
-                </label>
-                <input
-                  type="text"
-                  name="pan"
-                  className="input-field"
-                  value={formData.pan}
-                  onChange={handleChange}
-                  required
-                  placeholder="ABCDE1234F"
                 />
               </div>
             </>

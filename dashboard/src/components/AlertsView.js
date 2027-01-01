@@ -116,7 +116,7 @@ const AlertsView = () => {
         <div>
           <h1 className="page-title">Smart Price Alerts</h1>
           <p className="page-subtitle">
-            Set above/below price targets evaluated automatically by the backend scheduler without duplicate notifications.
+            Set price targets. The local demo checks them when you advance prices. The persistent server checks every minute.
           </p>
         </div>
         <button type="button" className="btn btn-blue" onClick={handleEvaluateNow}>

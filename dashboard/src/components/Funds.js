@@ -15,18 +15,20 @@ const Funds = () => {
   const { portfolioVersion, triggerRefresh } = useContext(GeneralContext);
   const { showToast } = useToast();
   const [transactions, setTransactions] = useState([]);
+  const [failed, setFailed] = useState(false);
   const [loadingTx, setLoadingTx] = useState(true);
   const [isResetting, setIsResetting] = useState(false);
 
   const fetchTransactions = useCallback(() => {
     setLoadingTx(true);
+    setFailed(false);
     apiClient
       .get("/api/wallet/transactions?limit=15")
       .then((res) => {
         setTransactions(res.data.transactions || []);
       })
       .catch(() => {
-        setTransactions([]);
+        setFailed(true);
       })
       .finally(() => setLoadingTx(false));
   }, []);
@@ -108,6 +110,8 @@ const Funds = () => {
           <h3 className="title">Recent Wallet Ledger</h3>
           {loadingTx ? (
             <div className="skeleton" style={{ height: "160px" }} />
+          ) : failed ? (
+            <div role="alert">Could not load ledger. <button className="btn btn-outline" onClick={fetchTransactions}>Retry</button></div>
           ) : transactions.length === 0 ? (
             <div className="empty-state">
               <p>No wallet transactions recorded yet.</p>

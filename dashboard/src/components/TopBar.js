@@ -13,10 +13,7 @@ import { useTheme } from "../context/ThemeContext";
 import GeneralContext from "./GeneralContext";
 
 const TopBar = ({ onToggleSidebar }) => {
-  const [indices, setIndices] = useState([
-    { symbol: "NIFTY 50", price: 24180.8, changePercent: 0.42, isDown: false },
-    { symbol: "SENSEX", price: 79486.3, changePercent: 0.35, isDown: false },
-  ]);
+  const [indices, setIndices] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
@@ -80,7 +77,7 @@ const TopBar = ({ onToggleSidebar }) => {
     .map((part) => part[0].toUpperCase())
     .join("");
   const displayName = (user?.name || "TRADER").split(" ")[0];
-  const available = Number(wallet?.available ?? 100000).toLocaleString("en-IN", {
+  const available = Number(wallet?.available).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -123,7 +120,7 @@ const TopBar = ({ onToggleSidebar }) => {
 
       <div className="topbar-right">
         <div className="wallet-pill" title="Available virtual trading balance">
-          Avail: ₹{available}
+          {wallet ? "Available ₹" + available : "Balance unavailable"}
         </div>
 
         <button

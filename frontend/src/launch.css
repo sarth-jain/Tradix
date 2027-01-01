@@ -1,0 +1,34 @@
+[data-theme="dark"] {
+  --bg-primary:#090f17; --bg-secondary:#101a26; --bg-elevated:#182737;
+  --accent-primary:#48e0b4; --accent-primary-hover:#7aefcc;
+  --accent-secondary:#8cbcff; --text-muted:#9bafc3; --nav-bg:#090f17f5;
+  --card-shadow:none;
+}
+[data-theme="light"] { --accent-primary:#00755f; --accent-secondary:#1c5bb3; --text-muted:#536580 }
+.tradix-btn-primary,.tradix-btn-primary:hover { background:#48e0b4; color:#052720; border:1px solid transparent; box-shadow:none }
+.tradix-btn-primary:hover { background:#89f0d3 }
+.tradix-btn-outline { color:var(--text-primary); border-color:var(--border-color) }
+.tradix-btn-outline,.tradix-btn-primary { border-radius:10px; padding:.86rem 1.35rem }
+.launch { border-bottom:1px solid var(--border-color); background:radial-gradient(ellipse at 78% 40%,#12c79b14,transparent 55%) }
+.launch-grid { display:grid; grid-template-columns:1fr 1fr; gap:5%; align-items:center; padding-block:clamp(65px,7vw,115px) }
+.launch-label { color:var(--accent-primary); letter-spacing:.14em; font-size:12px; font-weight:700 }
+.launch h1 { font-size:clamp(44px,4.5vw,76px); letter-spacing:-.055em; line-height:1.1; font-weight:800; margin:24px 0 }
+.launch h1 span { color:var(--accent-primary) }
+.launch p { max-width:480px; line-height:1.7; font-size:1.1rem; margin-bottom:30px }
+.launch small { color:var(--text-muted); display:block; margin-top:20px; font-size:13px }
+.quote-preview { background:linear-gradient(135deg,#142435,#0c1520); color:white; border-radius:22px; padding:clamp(18px,2.4vw,36px); border:1px solid #314454; box-shadow:0 24px 70px #02151c26; min-width:0 }
+.quote-tabs,.quote-caption { display:flex; align-items:center; gap:6px }
+.quote-tabs button { border:0; padding:8px 12px; color:#acbfd1; background:transparent; border-radius:7px; font-weight:600; font-size:13px }
+.quote-tabs button[aria-pressed=true] { background:#233c48; color:#70edcf }
+.quote-tabs small { margin:0 0 0 auto; color:#abbcd1; font:11px monospace; letter-spacing:.08em }
+.quote-name { margin:26px 0 4px; color:#b8cadd; font-size:14px }
+.quote-price { font-size:clamp(24px,2.4vw,38px); font-weight:600; letter-spacing:-.03em }
+.quote-price span { margin-left:15px; font-size:14px; letter-spacing:0 }
+.quote-preview svg { display:block; width:100%; margin:12px auto }
+.quote-caption { justify-content:space-between; font-size:12px; color:#a4b6c8 }
+@media(max-width:991px){.launch-grid{grid-template-columns:1fr; gap:45px}.launch h1{font-size:clamp(37px,8vw,60px)}}
+@media(max-width:480px){.launch-grid{padding:44px 18px}.quote-tabs button{padding:7px;font-size:11px}.quote-tabs small{font-size:9px}.launch a{font-size:14px;padding:12px}.quote-caption{font-size:10px}}
+
+
+.wordmark { display:inline-flex; align-items:center; gap:9px; font:750 24px/1.2 Inter, "Segoe UI", sans-serif; letter-spacing:-1px; color:var(--text-primary) }
+.wordmark svg { width:34px; height:34px }

@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "start": "nodemon index.js",
+    "start": "node index.js",
+    "dev": "nodemon index.js",
     "test": "node --test tests/*.test.js",
     "seed": "node seed.js"
   },
@@ -11,6 +12,7 @@
   "license": "ISC",
   "description": "",
   "devDependencies": {
+    "mongodb-memory-server-core": "^12.1.0",
     "nodemon": "^3.1.11"
   },
   "dependencies": {
